@@ -19,10 +19,13 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Generate test drawing
+      - name: Generate test drawing and fetch public sample DWGs
         run: |
           pip install -q ezdxf
           python bench/make_test_dxf.py bench/heavy.dxf 120
+          for f in example_2018.dwg sample_2018.dwg; do
+            curl -sSfL -o bench/$f "https://raw.githubusercontent.com/LibreDWG/libredwg/master/test/test-data/$f"
+          done
       - name: Build debug APK
         run: |
           chmod +x gradlew
@@ -40,7 +43,7 @@ jobs:
           profile: pixel_4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: BENCH_RENDERERS="canvas gl" bash bench/run_bench.sh
+          script: bash bench/run_features.sh
       - name: Publish results to bench-results branch
         if: always()
         run: |

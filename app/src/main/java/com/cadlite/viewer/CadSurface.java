@@ -2,6 +2,8 @@ package com.cadlite.viewer;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.view.ViewConfiguration;
 import android.opengl.GLSurfaceView;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
@@ -31,6 +33,20 @@ final class CadSurface extends FrameLayout implements CadDisplay {
 
     private final ScaleGestureDetector scaleDet;
     private final GestureDetector gestDet;
+    private final float density, touchSlop;
+
+    // two-finger tap (zoom out)
+    private long twoDownTime;
+    private final float[] twoStart = new float[4];
+    private final int[] twoIds = new int[2];
+    private boolean twoMoved;
+
+    // ruler / measure mode (points in drawing coordinates)
+    interface MeasureListener { void onMeasure(float[] a, float[] b, boolean aSnapped, boolean bSnapped); }
+    private boolean measuring;
+    private float[] measA, measB;
+    private boolean snapA, snapB;
+    private MeasureListener measureListener;
 
     CadSurface(Context c) { this(c, true); }
 
@@ -47,6 +63,8 @@ final class CadSurface extends FrameLayout implements CadDisplay {
         textLayer = new TextLayer(c);
         addView(textLayer);
 
+        density = c.getResources().getDisplayMetrics().density;
+        touchSlop = ViewConfiguration.get(c).getScaledTouchSlop();
         scaleDet = new ScaleGestureDetector(c, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override public boolean onScale(ScaleGestureDetector d) {
                 zoomAt(d.getScaleFactor(), d.getFocusX(), d.getFocusY());
@@ -59,7 +77,11 @@ final class CadSurface extends FrameLayout implements CadDisplay {
                 return true;
             }
             @Override public boolean onDoubleTap(MotionEvent e) {
-                zoomAt(2.5f, e.getX(), e.getY());
+                zoomAt(2.5f, e.getX(), e.getY()); // double tap: zoom in
+                return true;
+            }
+            @Override public boolean onSingleTapConfirmed(MotionEvent e) {
+                if (measuring) addMeasurePoint(e.getX(), e.getY());
                 return true;
             }
         });
@@ -70,6 +92,7 @@ final class CadSurface extends FrameLayout implements CadDisplay {
 
     @Override public void setDrawing(final Drawing d) {
         drawing = d;
+        measA = measB = null;
         textLayer.invalidate();
         renderer.setDrawing(d);
         needFit = true;
@@ -124,7 +147,7 @@ final class CadSurface extends FrameLayout implements CadDisplay {
         gl.requestRender();
         // The text layer is a separate window layer: only redraw it when it has (or had) something to show.
         vp.get(tmp);
-        if (textLayer.painter.lastDrawn > 0 || TextPainter.anyReadable(drawing, tmp[0])) textLayer.request();
+        if (measA != null || textLayer.painter.lastDrawn > 0 || TextPainter.anyReadable(drawing, tmp[0])) textLayer.request();
     }
 
     // ------------------------------------------------------------------ touch
@@ -133,10 +156,99 @@ final class CadSurface extends FrameLayout implements CadDisplay {
     @Override public boolean onTouchEvent(MotionEvent e) {
         int a = e.getActionMasked();
         if (a == MotionEvent.ACTION_DOWN) setInteracting(true);
+        trackTwoFingerTap(e, a);
         scaleDet.onTouchEvent(e);
         gestDet.onTouchEvent(e);
         if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) setInteracting(false);
         return true;
+    }
+
+    /** Two fingers touching and lifting quickly without moving = zoom out. */
+    private void trackTwoFingerTap(MotionEvent e, int a) {
+        switch (a) {
+            case MotionEvent.ACTION_POINTER_DOWN:
+                if (e.getPointerCount() == 2) {
+                    twoDownTime = e.getEventTime();
+                    twoMoved = false;
+                    for (int i = 0; i < 2; i++) {
+                        twoIds[i] = e.getPointerId(i);
+                        twoStart[i * 2] = e.getX(i);
+                        twoStart[i * 2 + 1] = e.getY(i);
+                    }
+                } else {
+                    twoDownTime = 0; // three or more fingers: not a two-finger tap
+                }
+                break;
+            case MotionEvent.ACTION_MOVE:
+                if (twoDownTime != 0) {
+                    for (int i = 0; i < 2; i++) {
+                        int idx = e.findPointerIndex(twoIds[i]);
+                        if (idx < 0) continue;
+                        if (Math.hypot(e.getX(idx) - twoStart[i * 2], e.getY(idx) - twoStart[i * 2 + 1]) > touchSlop * 1.5)
+                            twoMoved = true;
+                    }
+                }
+                break;
+            case MotionEvent.ACTION_POINTER_UP:
+                if (twoDownTime != 0 && e.getPointerCount() == 2 && !twoMoved
+                        && e.getEventTime() - twoDownTime < ViewConfiguration.getTapTimeout() + 200) {
+                    zoomAt(1 / 2.5f, (twoStart[0] + twoStart[2]) / 2, (twoStart[1] + twoStart[3]) / 2);
+                }
+                twoDownTime = 0;
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                twoDownTime = 0;
+                break;
+        }
+    }
+
+    // ------------------------------------------------------------------ measure
+    void setMeasureListener(MeasureListener l) { measureListener = l; }
+
+    boolean isMeasuring() { return measuring; }
+
+    /** Current zoom (pixels per drawing unit), for self-tests. */
+    float currentScale() { float[] t = new float[3]; vp.get(t); return t[0]; }
+
+    void setMeasuring(boolean on) {
+        measuring = on;
+        measA = measB = null;
+        textLayer.invalidate();
+    }
+
+    private void addMeasurePoint(float sx, float sy) {
+        Drawing d = drawing;
+        if (d == null) return;
+        float[] p = new float[2];
+        boolean snapped = snap(d, sx, sy, p);
+        if (measA == null || measB != null) { measA = p; snapA = snapped; measB = null; }
+        else { measB = p; snapB = snapped; }
+        if (measureListener != null) measureListener.onMeasure(measA, measB, snapA, snapB);
+        textLayer.invalidate();
+    }
+
+    /**
+     * Converts a screen point to drawing coordinates, snapping to the nearest line end point
+     * within ~24 dp (end points of visible lines, arcs are polylines so their ends count too).
+     */
+    private boolean snap(Drawing d, float sx, float sy, float[] out) {
+        float[] st = new float[3];
+        vp.get(st);
+        float s = st[0], tx = st[1], ty = st[2];
+        float wx = (sx - tx) / s, wy = (ty - sy) / s;
+        float r = 24 * density / s, best = r * r;
+        boolean found = false;
+        for (Drawing.Batch b : d.batches) {
+            if (!d.layerVisible[b.layer]) continue;
+            if (b.maxX < wx - r || b.minX > wx + r || b.maxY < wy - r || b.minY > wy + r) continue;
+            float[] a = b.pts;
+            for (int i = b.off, end = b.off + b.count; i < end; i += 2) {
+                float dx = a[i] - wx, dy = a[i + 1] - wy, dd = dx * dx + dy * dy;
+                if (dd < best) { best = dd; out[0] = a[i]; out[1] = a[i + 1]; found = true; }
+            }
+        }
+        if (!found) { out[0] = wx; out[1] = wy; }
+        return found;
     }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -160,12 +272,39 @@ final class CadSurface extends FrameLayout implements CadDisplay {
 
         void request() { ourInvalidates++; invalidate(); }
 
+        private final Paint mp = new Paint(Paint.ANTI_ALIAS_FLAG);
+
         @Override protected void onDraw(Canvas c) {
             frames++;
             Drawing d = drawing;
-            if (d == null || d.texts.isEmpty()) { painter.lastDrawn = 0; return; }
             vp.get(st);
-            painter.draw(c, d, st[0], st[1], st[2], dark, interacting ? TEXT_BUDGET_MOVING : Integer.MAX_VALUE);
+            if (d == null || d.texts.isEmpty()) painter.lastDrawn = 0;
+            else painter.draw(c, d, st[0], st[1], st[2], dark, interacting ? TEXT_BUDGET_MOVING : Integer.MAX_VALUE);
+            if (measuring && measA != null) drawMeasure(c);
+        }
+
+        private void drawMeasure(Canvas c) {
+            float s = st[0], tx = st[1], ty = st[2];
+            float ax = measA[0] * s + tx, ay = -measA[1] * s + ty;
+            int col = 0xFFFF9800; // orange: visible on dark and light backgrounds
+            mp.setColor(col);
+            mp.setStrokeWidth(2 * density);
+            if (measB != null) {
+                float bx = measB[0] * s + tx, by = -measB[1] * s + ty;
+                c.drawLine(ax, ay, bx, by, mp);
+                marker(c, bx, by, snapB);
+            }
+            marker(c, ax, ay, snapA);
+        }
+
+        /** Square marker = snapped to an end point; circle = free point. */
+        private void marker(Canvas c, float x, float y, boolean snapped) {
+            float r = 6 * density;
+            mp.setStyle(Paint.Style.STROKE);
+            if (snapped) c.drawRect(x - r, y - r, x + r, y + r, mp);
+            else c.drawCircle(x, y, r, mp);
+            mp.setStyle(Paint.Style.FILL);
+            c.drawCircle(x, y, 2 * density, mp);
         }
     }
 

@@ -76,6 +76,8 @@ final class GlRenderer implements GLSurfaceView.Renderer {
 
     private Drawing scene;
     private boolean uploaded;
+    /** Set if the drawing was too large to upload completely. */
+    volatile boolean uploadFailed;
     private int prog, aPos, uXf, uColor;
     private final int[] vbo = new int[3]; // lines, triangles, stencil fans
     private final List<Range> lines = new ArrayList<>(), tris = new ArrayList<>();
@@ -112,7 +114,11 @@ final class GlRenderer implements GLSurfaceView.Renderer {
 
     GlRenderer(Viewport vp) { this.vp = vp; }
 
-    void setDrawing(Drawing d) { pending = d; slowGpu = false; frameSamples = 0; frameEma = 0; }
+    void setDrawing(Drawing d) {
+        if (d == null) clearPending = true; else pending = d;
+        slowGpu = false; frameSamples = 0; frameEma = 0;
+    }
+    private volatile boolean clearPending;
     void setDark(boolean d) { dark = d; contentVersion++; }
     /** Layer visibility changed: the overview cache must be redrawn. */
     void invalidateCache() { contentVersion++; }
@@ -155,9 +161,30 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             }
         }
         prevFrameStart = interacting ? t0 : 0;
+        if (clearPending) {
+            // Drop the old drawing and its GPU buffers before a new one is loaded.
+            clearPending = false;
+            scene = null;
+            lines.clear(); tris.clear(); sfills.clear();
+            for (int b : vbo) {
+                GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, b);
+                GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, 4, null, GLES20.GL_STATIC_DRAW);
+            }
+            cacheValid = false;
+            uploadFailed = false;
+        }
         Drawing p = pending;
         if (p != null) { pending = null; scene = p; uploaded = false; }
-        if (scene != null && !uploaded) { upload(scene); uploaded = true; }
+        if (scene != null && !uploaded) {
+            try {
+                upload(scene);
+            } catch (OutOfMemoryError oom) {
+                // Not enough memory for the vertex buffers: keep the app alive with what was uploaded.
+                android.util.Log.w("CadLite", "GPU upload out of memory", oom);
+                uploadFailed = true;
+            }
+            uploaded = true;
+        }
 
         boolean dk = dark;
         if (dk) GLES20.glClearColor(0x1E / 255f, 0x1E / 255f, 0x1E / 255f, 1);
@@ -397,7 +424,7 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             r.layer = b.layer; r.color = b.color;
             r.first = fb.position() / 2; r.count = b.count / 2;
             r.minX = b.minX; r.minY = b.minY; r.maxX = b.maxX; r.maxY = b.maxY;
-            fb.put(b.pts, 0, b.count);
+            fb.put(b.pts, b.off, b.count);
             r.inCache = inside(r.minX, r.minY, r.maxX, r.maxY);
             lines.add(r);
         }

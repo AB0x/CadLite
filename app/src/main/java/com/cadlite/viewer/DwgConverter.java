@@ -57,6 +57,22 @@ final class DwgConverter {
         s.setBlockNetworkLoads(false); // requests are intercepted below; nothing leaves the device
         web.addJavascriptInterface(new Bridge(dxf), "Android");
         web.setWebViewClient(new WebViewClient() {
+            /**
+             * The converter page runs in the WebView's own process. If Android kills it (usually
+             * out of memory on very large drawings), returning true keeps CAD Lite alive.
+             */
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail detail) {
+                boolean crashed = detail != null && detail.didCrash();
+                if (v.getParent() instanceof ViewGroup) ((ViewGroup) v.getParent()).removeView(v);
+                v.destroy();
+                if (v == web) web = null;
+                finish(null, crashed
+                        ? "The DWG converter crashed on this file."
+                        : "Not enough memory on this phone to convert this DWG. Save it as DXF on a PC (or close other apps) and try again.");
+                return true;
+            }
+
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
                 String url = req.getUrl().toString();
@@ -82,6 +98,11 @@ final class DwgConverter {
         main.postDelayed(new Runnable() {
             @Override public void run() { finish(null, "Timed out converting DWG"); }
         }, 180_000);
+    }
+
+    /** Debug/benchmark hook: kills the converter's renderer process to test crash handling. */
+    void crashRendererForTest() {
+        if (web != null) web.loadUrl("chrome://crash");
     }
 
     private static WebResourceResponse res(String mime, InputStream in) {

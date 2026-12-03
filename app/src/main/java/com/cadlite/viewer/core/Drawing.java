@@ -10,7 +10,8 @@ public final class Drawing {
 
     public static final class Batch {
         public int layer, color;
-        public float[] pts; // x1,y1,x2,y2,...
+        public float[] pts; // x1,y1,x2,y2,... (shared by several batches)
+        public int off;     // first float of this batch in pts
         public int count;   // number of floats used
         public float minX, minY, maxX, maxY;
     }
@@ -26,6 +27,43 @@ public final class Drawing {
     /** Largest text height, used to skip text drawing entirely when all texts are too small. */
     public double maxTextHeight;
     public String version = "";
+    /** Drawing coordinates are stored relative to this point (keeps float precision). */
+    public double originX, originY;
+    /** $INSUNITS: 0 unitless, 1 in, 2 ft, 4 mm, 5 cm, 6 m, ... */
+    public int units;
+    public long entityCount;
+
+    /** Short unit label for $INSUNITS, or "" when unitless/unknown. */
+    public String unitLabel() {
+        switch (units) {
+            case 1: return "in";
+            case 2: return "ft";
+            case 3: return "mi";
+            case 4: return "mm";
+            case 5: return "cm";
+            case 6: return "m";
+            case 7: return "km";
+            case 14: return "dm";
+            default: return "";
+        }
+    }
+
+    /** AutoCAD release for a $ACADVER code. */
+    public String versionName() {
+        switch (version) {
+            case "AC1006": return "R10";
+            case "AC1009": return "R11/R12";
+            case "AC1012": return "R13";
+            case "AC1014": return "R14";
+            case "AC1015": return "AutoCAD 2000";
+            case "AC1018": return "AutoCAD 2004";
+            case "AC1021": return "AutoCAD 2007";
+            case "AC1024": return "AutoCAD 2010";
+            case "AC1027": return "AutoCAD 2013";
+            case "AC1032": return "AutoCAD 2018";
+            default: return version.isEmpty() ? "unknown" : version;
+        }
+    }
 
     private static final int CHUNK = 2048 * 4;
 
@@ -45,16 +83,18 @@ public final class Drawing {
             long k = en.getKey();
             Geo.FloatList l = en.getValue();
             if (l.n > CHUNK) spatialSort(l);
+            float[] arr = l.a; // chunks share the (sorted) array instead of copying it
             for (int off = 0; off < l.n; off += CHUNK) {
                 int len = Math.min(CHUNK, l.n - off);
                 Batch b = new Batch();
                 b.layer = (int) (k >>> 32);
                 b.color = (int) k;
-                b.pts = Arrays.copyOfRange(l.a, off, off + len);
+                b.pts = arr;
+                b.off = off;
                 b.count = len;
                 float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
-                for (int i = 0; i < len; i += 2) {
-                    float x = b.pts[i], y = b.pts[i + 1];
+                for (int i = off; i < off + len; i += 2) {
+                    float x = arr[i], y = arr[i + 1];
                     if (x < x0) x0 = x; if (x > x1) x1 = x;
                     if (y < y0) y0 = y; if (y > y1) y1 = y;
                 }

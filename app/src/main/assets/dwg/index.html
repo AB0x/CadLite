@@ -3,24 +3,45 @@
 <script type="module">
 import createModule from './libredwg-web.js';
 
+// DXF output is streamed to the app through a virtual device instead of being stored in
+// WebAssembly memory (saves the whole DXF size plus re-allocation copies on large drawings).
+const FLUSH = 1 << 19;
+let pending = [], pendingLen = 0, total = 0;
+
+function flush() {
+  if (!pendingLen) return;
+  const all = new Uint8Array(pendingLen);
+  let o = 0;
+  for (const p of pending) { all.set(p, o); o += p.length; }
+  pending = []; pendingLen = 0;
+  // Send bytes as a Latin-1 string (each char = one byte).
+  let s = '';
+  for (let j = 0; j < all.length; j += 8192) s += String.fromCharCode.apply(null, all.subarray(j, j + 8192));
+  Android.chunk(s);
+  total += all.length;
+}
+
 (async () => {
   try {
     const m = await createModule();
-    const buf = new Uint8Array(await (await fetch('input.dwg')).arrayBuffer());
-    m.FS.writeFile('in.dwg', buf);
-    const err = m.dwg_write_dxf('in.dwg', 'out.dxf');
-    let out = null;
-    try { out = m.FS.readFile('out.dxf'); } catch (e) {}
-    try { m.FS.unlink('in.dwg'); } catch (e) {}
-    if (!out || !out.length) { Android.fail('Could not read this DWG (LibreDWG error ' + err + ')'); return; }
-    // Send bytes as Latin-1 strings in chunks (each char = one byte).
-    const CH = 1 << 19;
-    for (let i = 0; i < out.length; i += CH) {
-      const sub = out.subarray(i, Math.min(i + CH, out.length));
-      let s = '';
-      for (let j = 0; j < sub.length; j += 8192) s += String.fromCharCode.apply(null, sub.subarray(j, j + 8192));
-      Android.chunk(s);
-    }
+    const dev = m.FS.makedev(64, 0);
+    m.FS.registerDevice(dev, {
+      open() {}, close() {}, read() { return 0; },
+      write(stream, buffer, offset, length) {
+        pending.push(buffer.slice(offset, offset + length));
+        pendingLen += length;
+        if (pendingLen >= FLUSH) flush();
+        return length;
+      },
+    });
+    m.FS.mkdev('/out.dxf', dev);
+    let buf = new Uint8Array(await (await fetch('input.dwg')).arrayBuffer());
+    m.FS.writeFile('/in.dwg', buf);
+    buf = null;
+    const err = m.dwg_write_dxf('/in.dwg', '/out.dxf');
+    flush();
+    try { m.FS.unlink('/in.dwg'); } catch (e) {}
+    if (total === 0) { Android.fail('Could not read this DWG (LibreDWG error ' + err + ')'); return; }
     Android.done();
   } catch (e) {
     Android.fail('DWG conversion failed: ' + (e && e.message ? e.message : e));

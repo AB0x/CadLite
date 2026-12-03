@@ -22,35 +22,107 @@ public final class DxfParser {
     public interface Progress { void onProgress(String msg); }
 
     // ---------------------------------------------------------------- raw entity
+    /**
+     * Raw entity: group codes plus values packed into one char buffer (no String per value).
+     * Block definitions are kept in this form until the drawing is built, so it must be compact.
+     */
     static final class Ent {
         String type;
         int n;
         int[] c = new int[16];
-        String[] v = new String[16];
+        int[] off = new int[16], len = new int[16];
+        char[] buf = new char[256];
+        int bl;
 
         void add(int code, String val) {
             if (n == c.length) {
                 c = java.util.Arrays.copyOf(c, n * 2);
-                v = java.util.Arrays.copyOf(v, n * 2);
+                off = java.util.Arrays.copyOf(off, n * 2);
+                len = java.util.Arrays.copyOf(len, n * 2);
             }
-            c[n] = code; v[n++] = val;
+            int l = val.length();
+            if (bl + l > buf.length) buf = java.util.Arrays.copyOf(buf, Math.max(buf.length * 2, bl + l));
+            val.getChars(0, l, buf, bl);
+            c[n] = code; off[n] = bl; len[n] = l;
+            bl += l;
+            n++;
         }
+
+        /** Shrinks storage to fit (for entities kept in block definitions). */
+        void compact() {
+            if (c.length > n) { c = java.util.Arrays.copyOf(c, n); off = java.util.Arrays.copyOf(off, n); len = java.util.Arrays.copyOf(len, n); }
+            if (buf.length > bl) buf = java.util.Arrays.copyOf(buf, bl);
+        }
+
+        String str(int i) { return new String(buf, off[i], len[i]); }
+        double num(int i) { return parseNum(buf, off[i], len[i]); }
+
         String s(int code, String def) {
-            for (int i = 0; i < n; i++) if (c[i] == code) return v[i];
+            for (int i = 0; i < n; i++) if (c[i] == code) return str(i);
             return def;
         }
         double d(int code, double def) {
-            for (int i = 0; i < n; i++) if (c[i] == code) return num(v[i]);
+            for (int i = 0; i < n; i++) if (c[i] == code) return num(i);
             return def;
         }
         int i(int code, int def) {
-            for (int i = 0; i < n; i++) if (c[i] == code) return (int) num(v[i]);
+            for (int i = 0; i < n; i++) if (c[i] == code) return (int) num(i);
             return def;
         }
         boolean has(int code) {
             for (int i = 0; i < n; i++) if (c[i] == code) return true;
             return false;
         }
+    }
+
+    private static final double[] POW10 = new double[23];
+    static { POW10[0] = 1; for (int i = 1; i < POW10.length; i++) POW10[i] = POW10[i - 1] * 10; }
+
+    /** Fast decimal parser for DXF numbers ("-12.5", "1.2E+05"); falls back to Double.parseDouble. */
+    static double parseNum(char[] b, int o, int l) {
+        int i = o, end = o + l;
+        while (i < end && b[i] == ' ') i++;
+        while (end > i && b[end - 1] == ' ') end--;
+        if (i >= end) return 0;
+        boolean neg = false;
+        if (b[i] == '-' || b[i] == '+') { neg = b[i] == '-'; i++; }
+        long mant = 0;
+        int digits = 0, exp = 0;
+        boolean any = false;
+        while (i < end && b[i] >= '0' && b[i] <= '9') {
+            any = true;
+            if (digits < 18) { mant = mant * 10 + (b[i] - '0'); if (mant != 0) digits++; } else exp++;
+            i++;
+        }
+        if (i < end && b[i] == '.') {
+            i++;
+            while (i < end && b[i] >= '0' && b[i] <= '9') {
+                any = true;
+                if (digits < 18) { mant = mant * 10 + (b[i] - '0'); if (mant != 0) digits++; exp--; }
+                i++;
+            }
+        }
+        if (i < end && (b[i] == 'e' || b[i] == 'E')) {
+            i++;
+            boolean en = false;
+            if (i < end && (b[i] == '-' || b[i] == '+')) { en = b[i] == '-'; i++; }
+            int e = 0;
+            boolean ed = false;
+            while (i < end && b[i] >= '0' && b[i] <= '9') { e = Math.min(e * 10 + (b[i] - '0'), 9999); i++; ed = true; }
+            if (!ed) return slow(b, o, l);
+            exp += en ? -e : e;
+        }
+        if (!any || i != end) return slow(b, o, l);
+        double v = mant;
+        if (exp != 0) {
+            if (exp > 0) v = exp < POW10.length ? v * POW10[exp] : v * Math.pow(10, exp);
+            else v = -exp < POW10.length ? v / POW10[-exp] : v / Math.pow(10, -exp);
+        }
+        return neg ? -v : v;
+    }
+
+    private static double slow(char[] b, int o, int l) {
+        try { return Double.parseDouble(new String(b, o, l).trim()); } catch (Exception e) { return 0; }
     }
 
     static double num(String s) {
@@ -109,6 +181,9 @@ public final class DxfParser {
     private final Map<String, String> styleByHandle = new HashMap<>();
     private final Map<String, String> blockByHandle = new HashMap<>();
     private double dimAsz = 0.18, dimScale = 1;
+    private int units;
+    /** Chord tolerance for curves, from the drawing size in the header (0 = unknown). */
+    private double arcTol;
 
     private boolean originSet;
     private double ox, oy;
@@ -159,12 +234,17 @@ public final class DxfParser {
                 break;
             }
         }
+        blocks.clear(); // raw block data and block geometry caches are no longer needed
         int n = layerNames.size();
         int[] colors = new int[n];
         boolean[] vis = new boolean[n];
         for (int i = 0; i < n; i++) { colors[i] = layerColors.get(i); vis[i] = layerVis.get(i); }
         Drawing d = new Drawing(top, layerNames, colors, vis);
         d.version = version;
+        d.originX = ox;
+        d.originY = oy;
+        d.units = units;
+        d.entityCount = entityCount;
         d.setExtents(objBoxes);
         return d;
     }
@@ -225,12 +305,15 @@ public final class DxfParser {
             if (code == 9) { var = value.trim(); continue; }
             if ("$ACADVER".equals(var) && code == 1) version = value.trim();
             else if ("$DIMASZ".equals(var) && code == 40) dimAsz = num(value);
+            else if ("$INSUNITS".equals(var) && code == 70) units = (int) num(value);
             else if ("$DIMSCALE".equals(var) && code == 40) { double v = num(value); if (v > 0) dimScale = v; }
             else if ("$EXTMIN".equals(var)) { if (code == 10) exMinX = num(value); else if (code == 20) exMinY = num(value); }
             else if ("$EXTMAX".equals(var)) { if (code == 10) exMaxX = num(value); else if (code == 20) exMaxY = num(value); }
         }
         if (exMaxX >= exMinX && exMaxY >= exMinY && Math.abs(exMinX) < 1e15 && Math.abs(exMaxX) < 1e15) {
             ox = (exMinX + exMaxX) / 2; oy = (exMinY + exMaxY) / 2; originSet = true;
+            double diag = Math.hypot(exMaxX - exMinX, exMaxY - exMinY);
+            if (diag > 0) arcTol = diag * 1e-6;
         }
     }
 
@@ -282,7 +365,7 @@ public final class DxfParser {
                 cur = null;
             } else {
                 Ent e = readEnt(t);
-                if (cur != null) cur.ents.add(e);
+                if (cur != null) { e.compact(); cur.ents.add(e); }
             }
         }
     }
@@ -412,7 +495,7 @@ public final class DxfParser {
                 List<double[]> pts = new ArrayList<>();
                 for (int i = 0; i < e.n; i++) {
                     if (e.c[i] == 10) {
-                        double x = num(e.v[i]), y = (i + 1 < e.n && e.c[i + 1] == 20) ? num(e.v[i + 1]) : 0;
+                        double x = e.num(i), y = (i + 1 < e.n && e.c[i + 1] == 20) ? e.num(i + 1) : 0;
                         pts.add(new double[]{x, y});
                     }
                 }
@@ -471,13 +554,23 @@ public final class DxfParser {
         l.add4((float) m.x(x1, y1), (float) m.y(x1, y1), (float) m.x(x2, y2), (float) m.y(x2, y2));
     }
 
-    private static int arcSteps(double sweep) {
-        return Math.max(4, Math.min(256, (int) Math.ceil(Math.abs(sweep) / (Math.PI * 2) * 96)));
+    /**
+     * Segments for an arc: 96 per full circle at most, fewer for small curves so that the chord
+     * error stays below ~1e-6 of the drawing size (symbols repeated hundreds of times
+     * would otherwise dominate memory). Never fewer than 24 per full circle.
+     */
+    private int arcSteps(double sweep, double r) {
+        double perCircle = 96;
+        if (arcTol > 0 && r > 0 && r > arcTol) {
+            double step = 2 * Math.acos(Math.max(-1, 1 - arcTol / r));
+            perCircle = Math.max(24, Math.min(96, Math.ceil(2 * Math.PI / step)));
+        }
+        return Math.max(2, Math.min(256, (int) Math.ceil(Math.abs(sweep) / (Math.PI * 2) * perCircle)));
     }
 
-    private static void arc(Geo.FloatList l, Mat m, double cx, double cy, double r, double a0, double a1) {
+    private void arc(Geo.FloatList l, Mat m, double cx, double cy, double r, double a0, double a1) {
         if (r <= 0) return;
-        int n = arcSteps(a1 - a0);
+        int n = arcSteps(a1 - a0, r);
         double px = cx + r * Math.cos(a0), py = cy + r * Math.sin(a0);
         for (int i = 1; i <= n; i++) {
             double a = a0 + (a1 - a0) * i / n;
@@ -488,7 +581,7 @@ public final class DxfParser {
     }
 
     /** Adds a straight or bulged segment. Collects polygon points in pts if non-null. */
-    private static void bulgeSeg(Geo.FloatList l, Mat m, double x1, double y1, double x2, double y2, double b, List<Double> pts) {
+    private void bulgeSeg(Geo.FloatList l, Mat m, double x1, double y1, double x2, double y2, double b, List<Double> pts) {
         if (Math.abs(b) < 1e-9) {
             if (l != null) seg(l, m, x1, y1, x2, y2);
             if (pts != null) { pts.add(x2); pts.add(y2); }
@@ -500,7 +593,7 @@ public final class DxfParser {
         double h = (chord / 2) * (1 - b * b) / (2 * b);
         double cx = (x1 + x2) / 2 - dy / chord * h, cy = (y1 + y2) / 2 + dx / chord * h;
         double r = Math.hypot(x1 - cx, y1 - cy), a0 = Math.atan2(y1 - cy, x1 - cx);
-        int n = arcSteps(theta);
+        int n = arcSteps(theta, r);
         double px = x1, py = y1;
         for (int i = 1; i <= n; i++) {
             double a = a0 + theta * i / n;
@@ -517,11 +610,11 @@ public final class DxfParser {
         boolean widths = cw > 0;
         for (int i = 0; i < e.n; i++) {
             int c = e.c[i];
-            if (c == 10) v.add(new double[]{num(e.v[i]), 0, 0, cw, cw});
-            else if (c == 20 && !v.isEmpty()) v.get(v.size() - 1)[1] = num(e.v[i]);
-            else if (c == 42 && !v.isEmpty()) v.get(v.size() - 1)[2] = num(e.v[i]);
-            else if (c == 40 && !v.isEmpty()) { v.get(v.size() - 1)[3] = num(e.v[i]); widths |= num(e.v[i]) > 0; }
-            else if (c == 41 && !v.isEmpty()) { v.get(v.size() - 1)[4] = num(e.v[i]); widths |= num(e.v[i]) > 0; }
+            if (c == 10) v.add(new double[]{e.num(i), 0, 0, cw, cw});
+            else if (c == 20 && !v.isEmpty()) v.get(v.size() - 1)[1] = e.num(i);
+            else if (c == 42 && !v.isEmpty()) v.get(v.size() - 1)[2] = e.num(i);
+            else if (c == 40 && !v.isEmpty()) { v.get(v.size() - 1)[3] = e.num(i); widths |= e.num(i) > 0; }
+            else if (c == 41 && !v.isEmpty()) { v.get(v.size() - 1)[4] = e.num(i); widths |= e.num(i) > 0; }
         }
         boolean closed = (e.i(70, 0) & 1) != 0;
         drawVerts(out.list(lay, col), m, v, closed);
@@ -529,7 +622,7 @@ public final class DxfParser {
     }
 
     /** Wide polyline segments become filled quads (a band); a wide tiny circle becomes a dot. */
-    private static void widePolyline(Geo out, Mat m, List<double[]> v, boolean closed, int lay, int col) {
+    private void widePolyline(Geo out, Mat m, List<double[]> v, boolean closed, int lay, int col) {
         int n = v.size();
         if (n < 2) return;
         // A closed two-vertex polyline with bulges of +/-1 is a circle; with constant width it is a
@@ -637,7 +730,7 @@ public final class DxfParser {
         List<double[]> curLine = null;
         for (int i = 0; i < e.n; i++) {
             int c = e.c[i];
-            String v = e.v[i];
+            String v = e.str(i);
             if (c == 300) { sec = 1; continue; }
             if (c == 301) { sec = 0; continue; }
             if (c == 302) { sec = 2; lp = new double[2]; dv = new double[]{1, 0}; dl = 0; curLines = new ArrayList<>(); continue; }
@@ -749,7 +842,7 @@ public final class DxfParser {
         }
     }
 
-    private static void drawVerts(Geo.FloatList l, Mat m, List<double[]> v, boolean closed) {
+    private void drawVerts(Geo.FloatList l, Mat m, List<double[]> v, boolean closed) {
         int n = v.size();
         if (n < 2) return;
         int segs = closed ? n : n - 1;
@@ -808,7 +901,7 @@ public final class DxfParser {
         if (e.d(230, 1) < 0) { double tmp = -t0; t0 = -t1; t1 = tmp; } // reversed direction in mirrored OCS
         while (t1 <= t0) t1 += Math.PI * 2;
         double ux = mx, uy = my, vx = -my * ratio, vy = mx * ratio;
-        int n = arcSteps(t1 - t0);
+        int n = arcSteps(t1 - t0, Math.hypot(mx, my));
         double px = cx + ux * Math.cos(t0) + vx * Math.sin(t0), py = cy + uy * Math.cos(t0) + vy * Math.sin(t0);
         for (int i = 1; i <= n; i++) {
             double t = t0 + (t1 - t0) * i / n;
@@ -824,7 +917,7 @@ public final class DxfParser {
         List<double[]> ctrl = new ArrayList<>(), fit = new ArrayList<>();
         for (int i = 0; i < e.n; i++) {
             int c = e.c[i];
-            double val = num(e.v[i]);
+            double val = e.num(i);
             if (c == 40) knots.add(val);
             else if (c == 41) w.add(val);
             else if (c == 10) ctrl.add(new double[]{val, 0});
@@ -908,7 +1001,7 @@ public final class DxfParser {
 
     private void mtext(Ent e, Geo out, Mat m, int lay, int col) {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < e.n; i++) if (e.c[i] == 3) sb.append(e.v[i]);
+        for (int i = 0; i < e.n; i++) if (e.c[i] == 3) sb.append(e.buf, e.off[i], e.len[i]);
         sb.append(e.s(1, ""));
         String s = cleanText(sb.toString(), true, arabicStyle(e.s(7, "STANDARD")));
         if (s.trim().isEmpty()) return;
@@ -1046,9 +1139,9 @@ public final class DxfParser {
         // find pattern name/solid flag and number of loops
         int loops = 0;
         for (; i < e.n; i++) {
-            if (e.c[i] == 2 && "SOLID".equalsIgnoreCase(e.v[i].trim())) solid = true;
-            if (e.c[i] == 70 && i > 0) { if ((int) num(e.v[i]) == 1) solid = true; }
-            if (e.c[i] == 91) { loops = (int) num(e.v[i]); i++; break; }
+            if (e.c[i] == 2 && "SOLID".equalsIgnoreCase(e.str(i).trim())) solid = true;
+            if (e.c[i] == 70 && i > 0) { if ((int) e.num(i) == 1) solid = true; }
+            if (e.c[i] == 91) { loops = (int) e.num(i); i++; break; }
         }
         // gradient fills are also drawn solid
         if (e.i(450, 0) == 1) solid = true;
@@ -1096,7 +1189,7 @@ public final class DxfParser {
                         if (!ccw) { a0 = -a0; a1 = -a1; }
                         while (ccw ? a1 < a0 : a1 > a0) a1 += ccw ? Math.PI * 2 : -Math.PI * 2;
                         if (Math.abs(a1 - a0) < 1e-9) a1 = a0 + (ccw ? 2 * Math.PI : -2 * Math.PI);
-                        int n = arcSteps(a1 - a0);
+                        int n = arcSteps(a1 - a0, type == 2 ? r : Math.hypot(ex, ey));
                         for (int s = 0; s <= n; s++) {
                             double a = a0 + (a1 - a0) * s / n, x, y;
                             if (type == 2) { x = cx + r * Math.cos(a); y = cy + r * Math.sin(a); }
@@ -1168,8 +1261,8 @@ public final class DxfParser {
             }
             return false;
         }
-        double val() { return num(e.v[i - 1]); }
-        double prev() { return num(e.v[i - 1]); }
+        double val() { return e.num(i - 1); }
+        double prev() { return e.num(i - 1); }
         int peek() { return i < e.n ? e.c[i] : -1; }
         double get(int code) { return seek(code) ? val() : 0; }
     }

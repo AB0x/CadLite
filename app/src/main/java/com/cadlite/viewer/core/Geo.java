@@ -19,7 +19,7 @@ public final class Geo {
         void add4(float x1, float y1, float x2, float y2) {
             if (owner != null && owner.track) owner.box(x1, y1, x2, y2);
             if (n + 4 > a.length) {
-                float[] b = new float[Math.max(a.length * 2, n + 4)];
+                float[] b = new float[Math.max(a.length + (a.length >> 1), n + 4)];
                 System.arraycopy(a, 0, b, 0, n);
                 a = b;
             }

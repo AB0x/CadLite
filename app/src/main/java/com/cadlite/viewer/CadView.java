@@ -155,7 +155,7 @@ public class CadView extends View implements CadDisplay {
             if (!vis[b.layer]) continue;
             if (b.maxX < vx0 || b.minX > vx1 || b.maxY < vy0 || b.minY > vy1) continue;
             line.setColor(d.resolve(b.color, b.layer, dark));
-            c.drawLines(b.pts, 0, b.count, line);
+            c.drawLines(b.pts, b.off, b.count, line);
         }
         c.restore();
 

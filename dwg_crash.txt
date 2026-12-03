@@ -1,0 +1,3 @@
+CRASHING_RENDERER
+FAILED The DWG converter crashed on this file.
+APP_ALIVE

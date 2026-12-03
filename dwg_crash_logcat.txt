@@ -1,0 +1,79 @@
+--------- beginning of main
+12-03 17:37:46.283  3883  4011 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-03 17:37:47.867  3883  3883 I CADBENCH: CRASHING_RENDERER
+12-03 17:37:48.019  4015  4078 E chromium: [ERROR:chrome_debug_urls.cc(209)] Intentionally crashing (with null pointer dereference) because user navigated to chrome://crash/
+12-03 17:37:49.591  4151  4151 W chromium: [1203/173749.590735:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.593  4151  4151 W chromium: [1203/173749.593909:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.594  4151  4151 W chromium: [1203/173749.594305:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.594  4151  4151 W chromium: [1203/173749.594802:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.595  4151  4151 W chromium: [1203/173749.595845:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.596  4151  4151 W chromium: [1203/173749.596022:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.598  4151  4151 W chromium: [1203/173749.598126:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.607  4151  4151 W chromium: [1203/173749.607279:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.607  4151  4151 W chromium: [1203/173749.607951:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.608  4151  4151 W chromium: [1203/173749.608176:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.608  4151  4151 W chromium: [1203/173749.608597:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.609  4151  4151 W chromium: [1203/173749.609143:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.610  4151  4151 W chromium: [1203/173749.610044:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.610  4151  4151 W chromium: [1203/173749.610477:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.611  4151  4151 W chromium: [1203/173749.611230:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.611  4151  4151 W chromium: [1203/173749.611436:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.612  4151  4151 W chromium: [1203/173749.612006:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.612  4151  4151 W chromium: [1203/173749.612901:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.613  4151  4151 W chromium: [1203/173749.613404:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.613  4151  4151 W chromium: [1203/173749.613853:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.615  4151  4151 W chromium: [1203/173749.615498:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.616  4151  4151 W chromium: [1203/173749.616318:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.616  4151  4151 W chromium: [1203/173749.616656:WARNING:process_reader_linux.cc(95)] sched_getscheduler: Permission denied (13)
+12-03 17:37:49.638  4151  4151 E chromium: [1203/173749.638385:ERROR:ptrace_client.cc(363)] Broker Open: access denied
+12-03 17:37:49.804  4151  4151 E chromium: [1203/173749.804616:ERROR:socket.cc(182)] incorrect payload size 0
+--------- beginning of crash
+12-03 17:37:50.263  4015  4078 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-03 17:37:50.263  4015  4078 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-03 17:37:50.264  4015  4078 F DEBUG   : Revision: '0'
+12-03 17:37:50.264  4015  4078 F DEBUG   : ABI: 'x86_64'
+12-03 17:37:50.264  4015  4078 F DEBUG   : Timestamp: 2026-12-03 17:37:49.820548526+0000
+12-03 17:37:50.264  4015  4078 F DEBUG   : Process uptime: 5s
+12-03 17:37:50.264  4015  4078 F DEBUG   : Cmdline: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-03 17:37:50.264  4015  4078 F DEBUG   : pid: 4015, tid: 4078, name: CrRendererMain  >>> com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 <<<
+12-03 17:37:50.264  4015  4078 F DEBUG   : uid: 99001
+12-03 17:37:50.264  4015  4078 F DEBUG   : signal 0 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr --------
+12-03 17:37:50.264  4015  4078 F DEBUG   : Cause: null pointer dereference
+12-03 17:37:50.264  4015  4078 F DEBUG   :     rax 6476c57fc42703a3  rbx 000072d8b1b68788  rcx 0000000000000000  rdx 0000000000000000
+12-03 17:37:50.264  4015  4078 F DEBUG   :     r8  ffffffffffffffff  r9  00007ffdea1fb0a0  r10 00000000000076a8  r11 0000000000000217
+12-03 17:37:50.264  4015  4078 F DEBUG   :     r12 000072d8b1b68900  r13 0000000000000000  r14 000072d8b1b68618  r15 000072d8b1b68628
+12-03 17:37:50.264  4015  4078 F DEBUG   :     rdi 000072d863c27c30  rsi 0000000000000000
+12-03 17:37:50.264  4015  4078 F DEBUG   :     rbp 00000000b1b68901  rsp 000072d8b1b68600  rip 000072d860a5c8da
+12-03 17:37:50.264  4015  4078 F DEBUG   : 28 total frames
+12-03 17:37:50.264  4015  4078 F DEBUG   : backtrace:
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #00 pc 00000000043308da  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #01 pc 000000000432ee95  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #02 pc 00000000062b1184  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #03 pc 0000000002b6b8c3  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #04 pc 000000000284eebb  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #05 pc 000000000284e7f3  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #06 pc 000000000284ec3d  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #07 pc 000000000284a009  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #08 pc 00000000027d1f18  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #09 pc 000000000285ad31  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #10 pc 000000000285d0ca  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #11 pc 00000000050992ff  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #12 pc 000000000285ac3d  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.264  4015  4078 F DEBUG   :       #13 pc 000000000285a670  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #14 pc 000000000285a172  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #15 pc 0000000002866bca  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #16 pc 000000000288b623  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #17 pc 00000000028a3457  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #18 pc 0000000002880974  /data/app/~~U61xFEVuq0iDovxd-tOaZQ==/com.google.android.trichromelibrary_567263637-t33uURTiOPXruJ1utk4-hA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (Java_J_N_M1Y_1XVCN+123) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #19 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #20 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #21 pc 000000000010fc2e  /data/app/~~5YWB_dhHdDUwvvnHR0vPhg==/com.google.android.webview-eDLQL0JC6nHmzQdGMKRUMA==/WebViewGoogle.apk
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #22 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #23 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #24 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #25 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #26 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-03 17:37:50.265  4015  4078 F DEBUG   :       #27 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-03 17:37:50.314  3883  3883 E chromium: [ERROR:aw_browser_terminator.cc(156)] Renderer process (4015) crash detected (code 11).
+12-03 17:37:50.364  3883  3883 I CADBENCH: FAILED The DWG converter crashed on this file.
+12-03 17:37:50.529  3883  4011 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/user/0/com.cadlite.viewer/cache/WebView/Crashpad/attachments/a9c9a60d-5b35-4c98-ba17-c472fc760b94: No such file or directory (2)

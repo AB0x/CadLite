@@ -1,0 +1,9 @@
+LOADED format=DXF ms=4505 segments=495000 texts=3360 fills=2520
+GESTURE double_tap zoom_ratio=2.500 (expect 2.500)
+GESTURE two_finger_tap zoom_ratio=0.400 (expect 0.400)
+RULER Distance: 63.913 m|ΔX 54.548   ΔY -33.308   Angle 328.59°|Tap again to start a new measurement.
+SHOT_measure
+SHOT_info
+SHOT_about
+DONE
+APP_ALIVE

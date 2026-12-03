@@ -1,0 +1,14 @@
+dwg_crash.txt
+dwg_crash_final.png
+dwg_crash_logcat.txt
+dwg_open.txt
+dwg_open_final.png
+dwg_open_logcat.txt
+features.txt
+features_about.png
+features_final.png
+features_info.png
+features_logcat.txt
+features_measure.png
+files.txt
+progress.txt

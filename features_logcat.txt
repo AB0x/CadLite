@@ -1,0 +1,9 @@
+--------- beginning of main
+12-03 17:38:01.485  4508  4508 I CADBENCH: LOADED format=DXF ms=4505 segments=495000 texts=3360 fills=2520
+12-03 17:38:03.990  4508  4508 I CADBENCH: GESTURE double_tap zoom_ratio=2.500 (expect 2.500)
+12-03 17:38:04.791  4508  4508 I CADBENCH: GESTURE two_finger_tap zoom_ratio=0.400 (expect 0.400)
+12-03 17:38:07.097  4508  4508 I CADBENCH: RULER Distance: 63.913 m|ΔX 54.548   ΔY -33.308   Angle 328.59°|Tap again to start a new measurement.
+12-03 17:38:07.098  4508  4508 I CADBENCH: SHOT_measure
+12-03 17:38:10.149  4508  4508 I CADBENCH: SHOT_info
+12-03 17:38:13.167  4508  4508 I CADBENCH: SHOT_about
+12-03 17:38:16.169  4508  4508 I CADBENCH: DONE

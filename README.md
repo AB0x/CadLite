@@ -4,8 +4,12 @@ A small, fast viewer. Plain Java with the Android framework only (no libraries,
 no AndroidX). It needs no permissions and makes no network access.
 
 ## Features
-- Opens **DXF** (ASCII, R12 → 2018+) and **DWG** (R13 → 2018+, via LibreDWG/WebAssembly, fully on-device)
-- Pan, pinch-zoom, double-tap zoom, **Fit** (zoom extents, stray far-away objects ignored)
+- Opens **DXF** (ASCII, R12 → 2018+) and **DWG/DWT** (R13 → 2018+, via LibreDWG/WebAssembly, fully on-device).
+  Large DWGs are streamed to the parser; if the phone runs out of memory converting one, the app shows a
+  message instead of closing. DWG needs an up-to-date "Android System WebView" (version 85 or newer).
+- Pan, pinch-zoom, **double-tap to zoom in, two-finger tap to zoom out**, **Fit** (zoom extents, stray far-away objects ignored)
+- **Ruler**: tap two points (snaps to line end points) for distance, ΔX, ΔY and angle, in the drawing's units
+- **File info** (format/version, units, layers, object counts, extents, load time) and **About**
 - **Layers** on/off (frozen/off layers start hidden), dark/light background
 - Shows in Android's **"Open with"** list for .dxf/.dwg (WhatsApp, Files, Gmail, Drive…)
 - Supported entities: LINE, LWPOLYLINE/POLYLINE (bulges, widths, meshes, polyface), CIRCLE, ARC, ELLIPSE,

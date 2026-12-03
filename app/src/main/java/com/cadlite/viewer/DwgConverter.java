@@ -54,7 +54,9 @@ final class DwgConverter {
         s.setJavaScriptEnabled(true);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
-        s.setBlockNetworkLoads(false); // requests are intercepted below; nothing leaves the device
+        // Note: never call setBlockNetworkLoads(false). CAD Lite has no INTERNET permission, so
+        // WebView throws a SecurityException (this crashed every DWG open in 1.0). All requests
+        // below are answered from app assets by shouldInterceptRequest; nothing uses the network.
         web.addJavascriptInterface(new Bridge(dxf), "Android");
         web.setWebViewClient(new WebViewClient() {
             /**

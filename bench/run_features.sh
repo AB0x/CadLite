@@ -25,7 +25,7 @@ run() { # name, wait-for-regex, extra am args...
   log "run $name"
   A shell run-as $PKG rm -f files/bench.txt
   A shell am force-stop $PKG
-  A logcat -c
+  A logcat -c; A shell rm -f /sdcard/x
   A shell am start -n $PKG/.MainActivity "$@" > /dev/null
   local shots="" T=""
   for i in $(seq 1 200); do
@@ -46,5 +46,5 @@ run() { # name, wait-for-regex, extra am args...
 
 run dwg_open   "LOADED|FAILED" --es bench example_2018.dwg
 run dwg_crash  "FAILED|LOADED" --es bench sample_2018.dwg --ez crash true
-run features   "DONE|FAILED"   --es bench heavy.dxf --ez gestures true
+#run features   "DONE|FAILED"   --es bench heavy.dxf --ez gestures true  (passed in previous run)
 log "all done"

@@ -1,12 +1,23 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"></head><body>
+<script>
+// Report any error, even one that stops the module below from loading at all.
+window.addEventListener('error', function (e) {
+  Android.fail('DWG engine error: ' + (e && e.message ? e.message : e));
+});
+window.addEventListener('unhandledrejection', function (e) {
+  Android.fail('DWG engine error: ' + (e && e.reason && e.reason.message ? e.reason.message : e && e.reason));
+});
+if (typeof BigInt64Array === 'undefined' || typeof WebAssembly === 'undefined') {
+  Android.fail('This phone\'s Android System WebView is too old to open DWG files. ' +
+               'Update "Android System WebView" (or Chrome) from the Play Store, or open a DXF instead.');
+}
+</script>
 <script type="module">
-import createModule from './libredwg-web.js';
-
 // DXF output is streamed to the app through a virtual device instead of being stored in
 // WebAssembly memory (saves the whole DXF size plus re-allocation copies on large drawings).
 const FLUSH = 1 << 19;
-let pending = [], pendingLen = 0, total = 0;
+let pending = [], pendingLen = 0, total = 0, lastReport = 0;
 
 function flush() {
   if (!pendingLen) return;
@@ -19,10 +30,16 @@ function flush() {
   for (let j = 0; j < all.length; j += 8192) s += String.fromCharCode.apply(null, all.subarray(j, j + 8192));
   Android.chunk(s);
   total += all.length;
+  if (total - lastReport >= (4 << 20)) {
+    lastReport = total;
+    Android.progress('Converting DWG… ' + (total / 1048576).toFixed(0) + ' MB');
+  }
 }
 
 (async () => {
   try {
+    Android.progress('Loading DWG engine…');
+    const createModule = (await import('./libredwg-web.js')).default;
     const m = await createModule();
     const dev = m.FS.makedev(64, 0);
     m.FS.registerDevice(dev, {
@@ -35,6 +52,7 @@ function flush() {
       },
     });
     m.FS.mkdev('/out.dxf', dev);
+    Android.progress('Reading DWG…');
     let buf = new Uint8Array(await (await fetch('input.dwg')).arrayBuffer());
     m.FS.writeFile('/in.dwg', buf);
     buf = null;

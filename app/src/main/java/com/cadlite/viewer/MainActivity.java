@@ -264,6 +264,11 @@ public class MainActivity extends Activity {
                 converter = new DwgConverter();
                 converter.convert(MainActivity.this, root, dwg, new File(getCacheDir(), "out.dxf"),
                         new DwgConverter.Callback() {
+                            @Override public void progress(String msg) {
+                                showStatus(msg);
+                                benchLog("PROGRESS " + msg);
+                            }
+
                             @Override public void done(final File dxf, String error) {
                                 converter = null;
                                 if (dxf == null) { fail(error); return; }

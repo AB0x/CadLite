@@ -29,7 +29,11 @@ import java.util.Map;
  */
 final class DwgConverter {
 
-    interface Callback { void done(File dxf, String error); }
+    interface Callback {
+        void done(File dxf, String error);
+        /** Progress text from the converter page (called on the main thread). */
+        default void progress(String msg) {}
+    }
 
     private static final String HOST = "https://dwg.local/";
 
@@ -58,6 +62,12 @@ final class DwgConverter {
         // WebView throws a SecurityException (this crashed every DWG open in 1.0). All requests
         // below are answered from app assets by shouldInterceptRequest; nothing uses the network.
         web.addJavascriptInterface(new Bridge(dxf), "Android");
+        web.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                android.util.Log.i("CadLite", "dwg console: " + m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             /**
              * The converter page runs in the WebView's own process. If Android kills it (usually
@@ -152,5 +162,11 @@ final class DwgConverter {
             finish(dxf, null);
         }
         @JavascriptInterface public void fail(String msg) { finish(null, msg); }
+        @JavascriptInterface public void progress(final String msg) {
+            android.util.Log.i("CadLite", "dwg: " + msg);
+            main.post(new Runnable() {
+                @Override public void run() { if (!finished) cb.progress(msg); }
+            });
+        }
     }
 }

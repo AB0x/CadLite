@@ -1,0 +1,52 @@
+04:42:36 start
+04:42:39 files pushed
+04:42:40 run dwg_open
+04:42:41 adb shell exit 1
+04:42:42 adb shell exit 1
+04:42:42 adb shell exit 1
+04:42:43 adb shell exit 1
+04:42:44 adb shell exit 1
+04:42:45 adb shell exit 1
+04:42:45 adb shell exit 1
+04:42:46 adb shell exit 1
+04:42:47 adb shell exit 1
+04:42:56 done dwg_open: PROGRESS Loading converter… PROGRESS Reading DWG… LOADED format=DWG AC1032 ms=9601 segments=109886 texts=15 fills=14 APP_ALIVE 
+04:42:56 run dwg_crash
+04:42:58 adb shell exit 1
+04:42:58 adb shell exit 1
+04:42:59 adb shell exit 1
+04:43:00 adb shell exit 1
+04:43:06 done dwg_crash: CRASHING_RENDERER PROGRESS Loading converter… FAILED The DWG converter crashed on this file. APP_ALIVE 
+04:43:06 run export_to_dwg
+04:43:07 adb shell exit 1
+04:43:08 adb shell exit 1
+04:43:09 adb shell exit 1
+04:43:10 adb shell exit 1
+04:43:10 adb shell exit 1
+04:43:11 adb shell exit 1
+04:43:11 adb shell exit 1
+04:43:12 adb shell exit 1
+04:43:13 adb shell exit 1
+04:43:29 done export_to_dwg: LOADED format=DXF ms=5508 segments=710340 texts=3450 fills=2610 PROGRESS Loading converter… PROGRESS Reading DXF… PROGRESS Writing DWG… EXPORTED format=DWG bytes=520773 sig=AC1015 multileaders_replace
+04:43:29 run export_to_dxf
+04:43:30 adb shell exit 1
+04:43:31 adb shell exit 1
+04:43:32 adb shell exit 1
+04:43:32 adb shell exit 1
+04:43:33 adb shell exit 1
+04:43:33 adb shell exit 1
+04:43:34 adb shell exit 1
+04:43:45 done export_to_dxf: PROGRESS Loading converter… PROGRESS Reading DWG… LOADED format=DWG AC1032 ms=7150 segments=109886 texts=15 fills=14 EXPORTED format=DXF bytes=720653 sig=999 L multileaders_replaced=0 ms=2 LOADED for
+04:43:45 run features
+04:43:47 adb shell exit 1
+04:43:47 adb shell exit 1
+04:43:48 adb shell exit 1
+04:43:49 adb shell exit 1
+04:43:49 adb shell exit 1
+04:43:50 adb shell exit 1
+04:43:50 adb shell exit 1
+04:43:58 shot features SHOT_measure
+04:44:02 shot features SHOT_info
+04:44:05 shot features SHOT_about
+04:44:08 done features: LOADED format=DXF ms=4048 segments=710340 texts=3450 fills=2610 GESTURE double_tap zoom_ratio=2.500 (expect 2.500) GESTURE two_finger_tap zoom_ratio=0.400 (expect 0.400) RULER Distance: 69.807 m|ΔX 61
+04:44:08 all done

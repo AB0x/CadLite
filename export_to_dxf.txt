@@ -1,0 +1,7 @@
+PROGRESS Loading converter…
+PROGRESS Reading DWG…
+LOADED format=DWG AC1032 ms=7150 segments=109886 texts=15 fills=14
+EXPORTED format=DXF bytes=720653 sig=999
+L multileaders_replaced=0 ms=2
+LOADED format=DXF ms=570 segments=109886 texts=15 fills=14
+APP_ALIVE

@@ -1,0 +1,112 @@
+--------- beginning of system
+12-18 04:43:29.312   521   607 D ActivityManager: sync unfroze 1782 com.google.android.youtube for 6
+12-18 04:43:30.171   521   604 W ActivityManager: Slow operation: 126ms so far, now at startProcess: done starting proc!
+12-18 04:43:30.172   521   552 W ActivityManager: Slow operation: 107ms so far, now at startProcess: asking zygote to start proc
+12-18 04:43:30.195   521   552 W ActivityManager: Slow operation: 130ms so far, now at startProcess: returned from zygote!
+12-18 04:43:30.363   521   595 W ActivityManager: Slow operation: 189ms so far, now at startProcess: done starting proc!
+12-18 04:43:30.626   521  2534 D ActivityManager: sync unfroze 3526 com.android.traceur for 7
+12-18 04:43:30.733   521   552 W ActivityManager: Slow operation: 668ms so far, now at startProcess: done updating battery stats
+12-18 04:43:30.733   521   552 W ActivityManager: Slow operation: 669ms so far, now at startProcess: building log message
+12-18 04:43:30.734   521   552 I ActivityManager: Start proc 5278:com.android.emergency/u0a163 for content provider {com.android.emergency/com.android.emergency.EmergencySearchIndexablesProvider}
+12-18 04:43:30.734   521   552 W ActivityManager: Slow operation: 669ms so far, now at startProcess: starting to update pids map
+12-18 04:43:30.788   521   552 W ActivityManager: Slow operation: 723ms so far, now at startProcess: done updating pids map
+12-18 04:43:30.788   521   552 W ActivityManager: Slow operation: 615ms so far, now at startProcess: asking zygote to start proc
+12-18 04:43:30.796   521   614 D ActivityManager: freezing 2978 com.google.android.gms.unstable
+12-18 04:43:30.935   521   552 W ActivityManager: Slow operation: 762ms so far, now at startProcess: returned from zygote!
+12-18 04:43:31.092   521   552 W ActivityManager: Slow operation: 918ms so far, now at startProcess: done updating battery stats
+12-18 04:43:31.092   521   552 W ActivityManager: Slow operation: 918ms so far, now at startProcess: building log message
+12-18 04:43:31.092   521   552 I ActivityManager: Start proc 5297:com.google.android.apps.messaging/u0a130 for content provider {com.google.android.apps.messaging/com.google.android.apps.messaging.settings.search.MessagesSearchIndexablesProvider}
+12-18 04:43:31.092   521   552 W ActivityManager: Slow operation: 918ms so far, now at startProcess: starting to update pids map
+12-18 04:43:31.096   521   552 W ActivityManager: Slow operation: 922ms so far, now at startProcess: done updating pids map
+12-18 04:43:31.174   521  2532 D ActivityManager: sync unfroze 1291 com.google.android.cellbroadcastreceiver for 7
+12-18 04:43:31.180   521  2039 I ActivityManager: PendingStartActivityUids startActivity to updateOomAdj delay:1280ms, uid:10169
+12-18 04:43:31.287   521  2015 W ActivityManager: Slow operation: 158ms so far, now at startProcess: done updating battery stats
+12-18 04:43:31.288   521  2015 W ActivityManager: Slow operation: 159ms so far, now at startProcess: building log message
+12-18 04:43:31.288   521  2015 I ActivityManager: Start proc 5303:com.google.android.gms.ui/u0a131 for content provider {com.google.android.gms/com.google.android.gms.app.search.GmsSearchIndexablesProvider}
+12-18 04:43:31.288   521  2015 W ActivityManager: Slow operation: 160ms so far, now at startProcess: starting to update pids map
+12-18 04:43:31.290   521  2015 W ActivityManager: Slow operation: 162ms so far, now at startProcess: done updating pids map
+12-18 04:43:31.294   521   552 W ActivityManager: Slow operation: 155ms so far, now at startProcess: asking zygote to start proc
+12-18 04:43:31.299   521   552 W ActivityManager: Slow operation: 161ms so far, now at startProcess: returned from zygote!
+12-18 04:43:31.327   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 4764
+12-18 04:43:31.344   521   552 W ActivityManager: Slow operation: 205ms so far, now at startProcess: done updating battery stats
+12-18 04:43:31.344   521   552 W ActivityManager: Slow operation: 205ms so far, now at startProcess: building log message
+12-18 04:43:31.344   521   552 I ActivityManager: Start proc 5325:com.google.android.marvin.talkback/u0a138 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+12-18 04:43:31.344   521   552 W ActivityManager: Slow operation: 205ms so far, now at startProcess: starting to update pids map
+12-18 04:43:31.346   521   552 W ActivityManager: Slow operation: 207ms so far, now at startProcess: done updating pids map
+12-18 04:43:31.346   521   552 W ActivityManager: Slow operation: 165ms so far, now at startProcess: asking zygote to start proc
+12-18 04:43:31.352   521   552 W ActivityManager: Slow operation: 171ms so far, now at startProcess: returned from zygote!
+12-18 04:43:31.353   521   552 W ActivityManager: Slow operation: 173ms so far, now at startProcess: done updating battery stats
+12-18 04:43:31.353   521   552 W ActivityManager: Slow operation: 173ms so far, now at startProcess: building log message
+12-18 04:43:31.353   521   552 I ActivityManager: Start proc 5332:com.google.android.healthconnect.controller/u0a174 for content provider {com.google.android.healthconnect.controller/com.android.healthconnect.controller.searchindexables.HealthConnectSearchIndexablesProvider}
+12-18 04:43:31.354   521   552 W ActivityManager: Slow operation: 173ms so far, now at startProcess: starting to update pids map
+12-18 04:43:31.354   521   552 W ActivityManager: Slow operation: 173ms so far, now at startProcess: done updating pids map
+12-18 04:43:31.426   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: returned from zygote!
+12-18 04:43:31.426   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: done updating battery stats
+12-18 04:43:31.426   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: building log message
+12-18 04:43:31.426   521   552 I ActivityManager: Start proc 5333:com.cadlite.viewer/u0a192 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-18 04:43:31.426   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: starting to update pids map
+12-18 04:43:31.426   521   552 W ActivityManager: Slow operation: 101ms so far, now at startProcess: done updating pids map
+12-18 04:43:31.543   521   907 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 5333
+12-18 04:43:31.557   521   907 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10138. pid: 5325
+12-18 04:43:31.640   521   537 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10174. pid: 5332
+12-18 04:43:31.929   521   902 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10163. pid: 5278
+12-18 04:43:31.978   521   902 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 5297
+12-18 04:43:32.346   521   595 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10131. pid: 5303
+12-18 04:43:32.661   521   552 W ActivityManager: Slow operation: 84ms so far, now at startProcess: done updating battery stats
+12-18 04:43:32.661   521   552 W ActivityManager: Slow operation: 84ms so far, now at startProcess: building log message
+12-18 04:43:32.661   521   552 I ActivityManager: Start proc 5458:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0}
+12-18 04:43:32.661   521   552 W ActivityManager: Slow operation: 84ms so far, now at startProcess: starting to update pids map
+12-18 04:43:32.666   521   552 W ActivityManager: Slow operation: 89ms so far, now at startProcess: done updating pids map
+--------- beginning of main
+12-18 04:43:32.752  5333  5449 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.cadlite.viewer/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-18 04:43:32.752  5333  5449 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-18 04:43:32.752  5333  5449 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.cadlite.viewer/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-18 04:43:32.752  5333  5449 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-18 04:43:32.771   521   595 D ActivityManager: sync unfroze 3443 com.google.android.webview:webview_service for 6
+12-18 04:43:33.267   521  2015 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10130; uidState: CEM ; uidBFSL: n/a; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_FGS_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-18 04:43:33.282   521  2512 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-18 04:43:33.498   521  2527 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99004. pid: 5458
+12-18 04:43:34.263   521   614 D ActivityManager: freezing 2696 com.android.chrome
+12-18 04:43:34.834  5333  5547 I CadLite : dwg: Loading converter…
+12-18 04:43:34.846  5333  5333 I CADBENCH: PROGRESS Loading converter…
+12-18 04:43:35.365  5333  5547 I CadLite : dwg: Reading DWG…
+12-18 04:43:35.365  5333  5333 I CADBENCH: PROGRESS Reading DWG…
+12-18 04:43:36.130   521   551 D ActivityManager: sync unfroze 1719 com.google.android.apps.youtube.music for 3
+12-18 04:43:36.145   521   614 D ActivityManager: freezing 1055 com.android.settings
+12-18 04:43:36.202   521   540 I ActivityManager: Finished processing BOOT_COMPLETED for u0
+12-18 04:43:36.535   521   552 I ActivityManager: Start proc 5579:com.google.android.webview/u0a134 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+12-18 04:43:36.627   521   552 W ActivityManager: Slow operation: 64ms so far, now at startProcess: returned from zygote!
+12-18 04:43:36.628   521   552 W ActivityManager: Slow operation: 64ms so far, now at startProcess: done updating battery stats
+12-18 04:43:36.628   521   552 W ActivityManager: Slow operation: 64ms so far, now at startProcess: building log message
+12-18 04:43:36.628   521   552 I ActivityManager: Start proc 5580:com.google.android.apps.messaging:rcs/u0a130 for service {com.google.android.apps.messaging/com.google.android.ims.service.JibeService}
+12-18 04:43:36.628   521   552 W ActivityManager: Slow operation: 64ms so far, now at startProcess: starting to update pids map
+12-18 04:43:36.628   521   552 W ActivityManager: Slow operation: 64ms so far, now at startProcess: done updating pids map
+12-18 04:43:36.829   521  2116 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 5579
+12-18 04:43:36.937   521   614 D ActivityManager: freezing 4092 com.google.android.configupdater
+12-18 04:43:37.150   521  2015 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10130. pid: 5580
+12-18 04:43:37.748   521   900 W ActivityManager: Exception when unbinding service com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0
+12-18 04:43:37.748   521   900 W ActivityManager: android.os.DeadObjectException
+12-18 04:43:37.748   521   900 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:3970)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:13426)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2907)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-18 04:43:37.748   521   900 W ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-18 04:43:37.748   521   900 I ActivityManager: Killing 5458:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i4 (adj 905): isolated not needed
+12-18 04:43:38.390   521   551 D ActivityManager: sync unfroze 4159 com.google.android.projection.gearhead:shared for 3
+12-18 04:43:38.810  5333  5333 I CADBENCH: LOADED format=DWG AC1032 ms=7150 segments=109886 texts=15 fills=14
+12-18 04:43:39.296   521   551 D ActivityManager: sync unfroze 2696 com.android.chrome for 3
+12-18 04:43:39.560   521  2533 D ActivityManager: sync unfroze 2978 com.google.android.gms.unstable for 6
+12-18 04:43:39.858   521   614 D ActivityManager: freezing 1782 com.google.android.youtube
+12-18 04:43:39.964   521   551 D ActivityManager: sync unfroze 1782 com.google.android.youtube for 3
+12-18 04:43:39.991   521  2519 D ActivityManager: sync unfroze 3884 com.google.android.rkpdapp for 6
+12-18 04:43:40.315  5333  5691 I CADBENCH: EXPORTED format=DXF bytes=720653 sig=999
+12-18 04:43:40.315  5333  5691 I CADBENCH: L multileaders_replaced=0 ms=2
+12-18 04:43:41.090   521   551 D ActivityManager: sync unfroze 4092 com.google.android.configupdater for 3
+12-18 04:43:42.414  5333  5333 I CADBENCH: LOADED format=DXF ms=570 segments=109886 texts=15 fills=14
+12-18 04:43:42.771   521  1876 D ActivityManager: sync unfroze 1055 com.android.settings for 7
+12-18 04:43:44.287   521   614 D ActivityManager: freezing 3443 com.google.android.webview:webview_service

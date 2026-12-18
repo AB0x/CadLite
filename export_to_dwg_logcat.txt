@@ -1,0 +1,69 @@
+--------- beginning of system
+12-18 04:43:06.966   521   543 W ActivityManager: setHasOverlayUi called on unknown pid: 4485
+12-18 04:43:07.156   521   552 I ActivityManager: Start proc 4764:com.cadlite.viewer/u0a192 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-18 04:43:07.186   521   614 D ActivityManager: freezing 3137 com.google.android.documentsui
+12-18 04:43:07.741   521   907 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 4764
+12-18 04:43:10.978   521   614 D ActivityManager: freezing 3443 com.google.android.webview:webview_service
+12-18 04:43:12.470   521   614 D ActivityManager: freezing 3526 com.android.traceur
+--------- beginning of main
+12-18 04:43:13.355  4764  4764 I CADBENCH: LOADED format=DXF ms=5508 segments=710340 texts=3450 fills=2610
+12-18 04:43:13.892   521   614 D ActivityManager: freezing 3620 com.google.android.onetimeinitializer
+12-18 04:43:15.490   521   614 D ActivityManager: freezing 3774 com.android.camera2
+12-18 04:43:16.933   521   614 D ActivityManager: freezing 2448 com.android.imsserviceentitlement
+12-18 04:43:16.989   521   552 I ActivityManager: Start proc 4978:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0}
+12-18 04:43:16.990   521   614 D ActivityManager: freezing 1291 com.google.android.cellbroadcastreceiver
+12-18 04:43:17.032   521  2527 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99002. pid: 4978
+12-18 04:43:17.052   521  1876 D ActivityManager: sync unfroze 3443 com.google.android.webview:webview_service for 6
+12-18 04:43:17.279  4764  5030 I CadLite : dwg: Loading converter…
+12-18 04:43:17.279  4764  4764 I CADBENCH: PROGRESS Loading converter…
+12-18 04:43:17.586  4764  5030 I CadLite : dwg: Reading DXF…
+12-18 04:43:17.587  4764  4764 I CADBENCH: PROGRESS Reading DXF…
+12-18 04:43:17.676  4764  5030 I CadLite : dwg: Writing DWG…
+12-18 04:43:17.676  4764  4764 I CADBENCH: PROGRESS Writing DWG…
+12-18 04:43:18.758   521   614 D ActivityManager: freezing 2209 com.android.providers.calendar
+12-18 04:43:18.907   521   551 D ActivityManager: sync unfroze 2900 com.google.android.tts for 3
+12-18 04:43:19.900   521  2527 W ActivityManager: Exception when unbinding service com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0
+12-18 04:43:19.900   521  2527 W ActivityManager: android.os.DeadObjectException
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1419)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5896)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:3970)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:13426)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2907)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-18 04:43:19.900   521  2527 W ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-18 04:43:19.901   521  2527 I ActivityManager: Killing 4978:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a192i2 (adj 905): isolated not needed
+12-18 04:43:19.925  4764  5049 I CADBENCH: EXPORTED format=DWG bytes=520773 sig=AC1015 multileaders_replaced=90 ms=5067
+12-18 04:43:20.254   521   614 D ActivityManager: freezing 1719 com.google.android.apps.youtube.music
+12-18 04:43:21.422   521   614 D ActivityManager: freezing 4092 com.google.android.configupdater
+12-18 04:43:21.620   521   552 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-18 04:43:21.621   521   552 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-18 04:43:21.621   521   552 I ActivityManager: Start proc 5062:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i3 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:1}
+12-18 04:43:21.621   521   552 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-18 04:43:21.621   521   552 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-18 04:43:21.704   521  2481 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99003. pid: 5062
+12-18 04:43:21.780  4764  5030 I CadLite : dwg: Loading converter…
+12-18 04:43:21.791  4764  4764 I CADBENCH: PROGRESS Loading converter…
+12-18 04:43:22.047  4764  5030 I CadLite : dwg: Reading DWG…
+12-18 04:43:22.048  4764  4764 I CADBENCH: PROGRESS Reading DWG…
+12-18 04:43:22.144   521   614 D ActivityManager: freezing 4159 com.google.android.projection.gearhead:shared
+12-18 04:43:23.074   521   614 D ActivityManager: freezing 1782 com.google.android.youtube
+12-18 04:43:23.075   521   614 D ActivityManager: freezing 2696 com.android.chrome
+12-18 04:43:23.243   521  2481 I ActivityManager: Killing 5062:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a192i3 (adj 0): isolated not needed
+12-18 04:43:24.089   521  2481 D ActivityManager: sync unfroze 2696 com.android.chrome for 4
+12-18 04:43:24.213  4764  4764 I CADBENCH: LOADED format=DWG AC1015 ms=2750 segments=726060 texts=3450 fills=2610
+12-18 04:43:24.313   521   614 D ActivityManager: freezing 3884 com.google.android.rkpdapp
+12-18 04:43:24.886   521   552 I ActivityManager: Start proc 5121:com.google.android.settings.intelligence/u0a118 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+12-18 04:43:25.171   521   907 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+12-18 04:43:25.276   521   908 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10118. pid: 5121
+12-18 04:43:25.649   521   614 D ActivityManager: freezing 2564 com.google.android.apps.wallpaper
+12-18 04:43:25.659   521   614 D ActivityManager: freezing 3903 com.android.dynsystem:dynsystem
+12-18 04:43:25.670   521   614 D ActivityManager: freezing 3847 com.android.dynsystem
+12-18 04:43:25.671   521   614 D ActivityManager: freezing 2316 com.android.localtransport
+12-18 04:43:25.672   521   614 D ActivityManager: freezing 1944 com.android.keychain
+12-18 04:43:26.192   521  2512 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10142; uidState: IMPB; uidBFSL: n/a; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:BOOT_COMPLETED; tempAllowListReason:<b8deede android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-18 04:43:26.210   521   900 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-18 04:43:26.768   521   607 D ActivityManager: sync unfroze 4092 com.google.android.configupdater for 6
+12-18 04:43:27.182   521   614 D ActivityManager: freezing 3443 com.google.android.webview:webview_service

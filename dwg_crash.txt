@@ -1,0 +1,4 @@
+CRASHING_RENDERER
+PROGRESS Loading converter…
+FAILED The DWG converter crashed on this file.
+APP_ALIVE

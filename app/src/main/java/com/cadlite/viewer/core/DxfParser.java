@@ -844,8 +844,82 @@ public final class DxfParser {
             else if (c == 21 && !fit.isEmpty()) fit.get(fit.size() - 1)[1] = val;
         }
         double[][] pts = sampleSpline(deg, knots, w, ctrl);
-        if (pts == null) pts = fit.toArray(new double[0][]);
+        if (pts == null) pts = smoothThrough(fit, (e.i(70, 0) & 1) != 0);
+        pts = simplify(pts);
         for (int i = 1; i < pts.length; i++) seg(l, m, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]);
+    }
+
+    /**
+     * Smooth curve through fit points (centripetal Catmull-Rom), used for splines stored only as
+     * fit points; drawing straight lines between them looks visibly faceted.
+     */
+    static double[][] smoothThrough(List<double[]> f, boolean closed) {
+        int n = f.size();
+        if (n < 3) return f.toArray(new double[0][]);
+        int spans = closed ? n : n - 1, steps = 12;
+        double[][] out = new double[spans * steps + 1][];
+        int k = 0;
+        for (int i = 0; i < spans; i++) {
+            double[] p1 = f.get(i), p2 = f.get((i + 1) % n);
+            double[] p0 = i > 0 || closed ? f.get((i - 1 + n) % n) : new double[]{2 * p1[0] - p2[0], 2 * p1[1] - p2[1]};
+            double[] p3 = i + 2 < n || closed ? f.get((i + 2) % n) : new double[]{2 * p2[0] - p1[0], 2 * p2[1] - p1[1]};
+            double t1 = Math.sqrt(Math.max(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), 1e-12));
+            double t2 = t1 + Math.sqrt(Math.max(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), 1e-12));
+            double t3 = t2 + Math.sqrt(Math.max(Math.hypot(p3[0] - p2[0], p3[1] - p2[1]), 1e-12));
+            for (int s = (i == 0 ? 0 : 1); s <= steps; s++) {
+                double t = t1 + (t2 - t1) * s / steps;
+                double[] a1 = lerp(p0, p1, 0, t1, t), a2 = lerp(p1, p2, t1, t2, t), a3 = lerp(p2, p3, t2, t3, t);
+                double[] b1 = lerp(a1, a2, 0, t2, t), b2 = lerp(a2, a3, t1, t3, t);
+                out[k++] = lerp(b1, b2, t1, t2, t);
+            }
+        }
+        return java.util.Arrays.copyOf(out, k);
+    }
+
+    private static double[] lerp(double[] a, double[] b, double ta, double tb, double t) {
+        double d = tb - ta, u = d == 0 ? 0 : (t - ta) / d;
+        return new double[]{a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u};
+    }
+
+    /**
+     * Douglas-Peucker simplification of a densely sampled curve: keeps points that deviate more
+     * than 0.05% of the curve's own size from a straight chord, so small curves need few segments
+     * while staying smooth at any zoom where the whole curve fits on screen.
+     */
+    static double[][] simplify(double[][] p) {
+        int n = p.length;
+        if (n <= 4) return p;
+        double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+        for (double[] q : p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+        double tol = Math.hypot(x1 - x0, y1 - y0) * 5e-4;
+        if (!(tol > 0)) return p;
+        boolean[] keep = new boolean[n];
+        keep[0] = keep[n - 1] = true;
+        int[] stack = new int[2 * n];
+        int sp = 0;
+        stack[sp++] = 0; stack[sp++] = n - 1;
+        while (sp > 0) {
+            int b = stack[--sp], a = stack[--sp];
+            double ax = p[a][0], ay = p[a][1], dx = p[b][0] - ax, dy = p[b][1] - ay, len = Math.hypot(dx, dy);
+            double best = -1;
+            int bi = -1;
+            for (int i = a + 1; i < b; i++) {
+                double d = len < 1e-12 ? Math.hypot(p[i][0] - ax, p[i][1] - ay)
+                        : Math.abs((p[i][0] - ax) * dy - (p[i][1] - ay) * dx) / len;
+                if (d > best) { best = d; bi = i; }
+            }
+            if (bi >= 0 && best > tol) {
+                keep[bi] = true;
+                stack[sp++] = a; stack[sp++] = bi;
+                stack[sp++] = bi; stack[sp++] = b;
+            }
+        }
+        int k = 0;
+        for (boolean v : keep) if (v) k++;
+        double[][] out = new double[k][];
+        k = 0;
+        for (int i = 0; i < n; i++) if (keep[i]) out[k++] = p[i];
+        return out;
     }
 
     /** Rational B-spline evaluation (de Boor). Returns null if data is inconsistent. */
@@ -1139,6 +1213,7 @@ public final class DxfParser {
                         if (cur.peek() == 12) { cur.get(12); cur.get(22); cur.get(13); cur.get(23); }
                         double[][] sp = sampleSpline(deg, kn, w, cp);
                         if (sp == null) sp = cp.toArray(new double[0][]);
+                        else sp = simplify(sp);
                         for (double[] p : sp) { pts.add(p[0]); pts.add(p[1]); }
                     }
                 }

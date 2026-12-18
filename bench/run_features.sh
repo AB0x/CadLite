@@ -46,5 +46,7 @@ run() { # name, wait-for-regex, extra am args...
 
 run dwg_open   "LOADED|FAILED" --es bench example_2018.dwg
 run dwg_crash  "FAILED|LOADED" --es bench sample_2018.dwg --ez crash true
+run export_to_dwg "LOADED format=DWG|FAILED" --es bench heavy.dxf --ez export true
+run export_to_dxf "LOADED format=DXF|FAILED" --es bench example_2018.dwg --ez export true
 run features   "DONE|FAILED"   --es bench heavy.dxf --ez gestures true
 log "all done"

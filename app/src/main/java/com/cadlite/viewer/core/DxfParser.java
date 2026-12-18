@@ -250,7 +250,7 @@ public final class DxfParser {
     }
 
     /** DXF R2007+ is UTF-8; older files use $DWGCODEPAGE (e.g. ANSI_1256 Arabic). */
-    private static Charset sniffCharset(BufferedInputStream bis) throws IOException {
+    static Charset sniffCharset(BufferedInputStream bis) throws IOException {
         int lim = 1 << 18;
         bis.mark(lim + 1);
         byte[] buf = new byte[lim];
@@ -697,7 +697,7 @@ public final class DxfParser {
     }
 
     /** AcCmColor as stored in MULTILEADER (raw int): 0xC0 ByLayer, 0xC1 ByBlock, 0xC2 RGB, 0xC3 ACI. */
-    private static int cmColor(int raw, int def) {
+    static int cmColor(int raw, int def) {
         int method = (raw >>> 24) & 0xFF;
         switch (method) {
             case 0xC0: return Aci.BYLAYER;
@@ -710,98 +710,16 @@ public final class DxfParser {
 
     /** MULTILEADER: leader lines, landing (dogleg), arrowheads, and MTEXT or block content. */
     private void mleader(Ent e, Geo out, Mat m, int lay, int col, int depth) {
-        // context data
-        double scale = 1, textH = 0, ctxArrow = 0, tx = 0, ty = 0, dirX = 1, dirY = 0, bx = 0, by = 0, bsx = 1, bsy = 1, brot = 0;
-        String text = null, ctxStyle = null, ctxBlock = null;
-        int attach = 1, ctxTextColor = Integer.MIN_VALUE;
-        boolean hasText = false, hasBlock = false;
-        // leaders
-        List<double[]> lastPts = new ArrayList<>(), doglegs = new ArrayList<>();
-        List<List<List<double[]>>> lines = new ArrayList<>();
-        // entity-level
-        int lineType = 1, lineColor = Integer.MIN_VALUE, textColor = Integer.MIN_VALUE;
-        String arrowH = null, styleH = null;
-        double arrowSize = -1;
-        boolean landing = true, dogleg = true;
-
-        int sec = 0; // 0 entity, 1 context, 2 leader, 3 leader line
-        double[] lp = null, dv = null; double dl = 0;
-        List<List<double[]>> curLines = null;
-        List<double[]> curLine = null;
-        for (int i = 0; i < e.n; i++) {
-            int c = e.c[i];
-            String v = e.str(i);
-            if (c == 300) { sec = 1; continue; }
-            if (c == 301) { sec = 0; continue; }
-            if (c == 302) { sec = 2; lp = new double[2]; dv = new double[]{1, 0}; dl = 0; curLines = new ArrayList<>(); continue; }
-            if (c == 303) {
-                if (lp != null) { lastPts.add(lp); doglegs.add(new double[]{dv[0], dv[1], dl}); lines.add(curLines); }
-                sec = 1; continue;
-            }
-            if (c == 304 && sec >= 2 && v.trim().startsWith("LEADER_LINE")) { sec = 3; curLine = new ArrayList<>(); continue; }
-            if (c == 304 && sec == 1 && v.trim().startsWith("LEADER")) continue;
-            if (c == 305) { if (curLines != null && curLine != null) curLines.add(curLine); sec = 2; continue; }
-            double d = num(v);
-            switch (sec) {
-                case 1:
-                    switch (c) {
-                        case 40: scale = d; break;
-                        case 41: textH = d; break;
-                        case 140: ctxArrow = d; break;
-                        case 290: hasText = d != 0; break;
-                        case 304: text = v; break;
-                        case 12: tx = d; break;
-                        case 22: ty = d; break;
-                        case 13: dirX = d; break;
-                        case 23: dirY = d; break;
-                        case 340: ctxStyle = v.trim(); break;
-                        case 171: attach = (int) d; break;
-                        case 90: ctxTextColor = (int) (long) d; break;
-                        case 296: hasBlock = d != 0; break;
-                        case 341: ctxBlock = v.trim(); break;
-                        case 15: bx = d; break;
-                        case 25: by = d; break;
-                        case 16: bsx = d; break;
-                        case 26: bsy = d; break;
-                        case 46: brot = d; break;
-                    }
-                    break;
-                case 2:
-                    switch (c) {
-                        case 10: lp[0] = d; break;
-                        case 20: lp[1] = d; break;
-                        case 11: dv[0] = d; break;
-                        case 21: dv[1] = d; break;
-                        case 40: dl = d; break;
-                    }
-                    break;
-                case 3:
-                    if (c == 10) curLine.add(new double[]{d, 0});
-                    else if (c == 20 && !curLine.isEmpty()) curLine.get(curLine.size() - 1)[1] = d;
-                    break;
-                default:
-                    switch (c) {
-                        case 170: lineType = (int) d; break;
-                        case 91: lineColor = (int) (long) d; break;
-                        case 342: arrowH = v.trim(); break;
-                        case 42: arrowSize = d; break;
-                        case 290: landing = d != 0; break;
-                        case 291: dogleg = d != 0; break;
-                        case 343: styleH = v.trim(); break;
-                        case 92: textColor = (int) (long) d; break;
-                    }
-            }
-        }
-        if (scale <= 0) scale = 1;
-        int lcol = lineColor == Integer.MIN_VALUE ? col : cmColor(lineColor, col);
+        MLeader ml = MLeader.parse(e);
+        int lcol = ml.lineColor == null ? col : cmColor(ml.lineColor, col);
         if (lcol == Aci.BYLAYER) lcol = col;
-        double asz = (arrowSize > 0 ? arrowSize : ctxArrow) * scale;
-        String arrowBlock = arrowH == null ? null : blockByHandle.get(arrowH.toUpperCase());
+        double asz = ml.arrowSizeScaled();
+        String arrowBlock = ml.arrowHandle == null ? null : blockByHandle.get(ml.arrowHandle.toUpperCase());
         Geo.FloatList l = out.list(lay, lcol);
-        for (int k = 0; k < lastPts.size(); k++) {
-            double[] last = lastPts.get(k), dg = doglegs.get(k);
-            if (lineType != 0) {
-                for (List<double[]> ln : lines.get(k)) {
+        for (int k = 0; k < ml.lastPts.size(); k++) {
+            double[] last = ml.lastPts.get(k), dg = ml.doglegs.get(k);
+            if (ml.lineType != 0) {
+                for (List<double[]> ln : ml.lines.get(k)) {
                     if (ln.isEmpty()) continue;
                     for (int j = 1; j < ln.size(); j++) seg(l, m, ln.get(j - 1)[0], ln.get(j - 1)[1], ln.get(j)[0], ln.get(j)[1]);
                     double[] end = ln.get(ln.size() - 1);
@@ -810,35 +728,35 @@ public final class DxfParser {
                     arrow(out, m, arrowBlock, ln.get(0), next, asz, lay, lcol, depth);
                 }
             }
-            if (landing && dogleg && dg[2] > 0)
+            if (ml.landing && ml.dogleg && dg[2] > 0)
                 seg(l, m, last[0], last[1], last[0] + dg[0] * dg[2], last[1] + dg[1] * dg[2]);
         }
-        if (hasText && text != null && !text.isEmpty()) {
-            String st = styleH != null ? styleByHandle.get(styleH.toUpperCase()) : null;
-            if (st == null && ctxStyle != null) st = styleByHandle.get(ctxStyle.toUpperCase());
-            String s = cleanText(text, true, arabicStyle(st));
+        if (ml.drawsText()) {
+            String st = ml.styleHandle != null ? styleByHandle.get(ml.styleHandle.toUpperCase()) : null;
+            if (st == null && ml.ctxStyle != null) st = styleByHandle.get(ml.ctxStyle.toUpperCase());
+            String s = cleanText(ml.text, true, arabicStyle(st));
             if (!s.trim().isEmpty()) {
                 Geo.Text t = new Geo.Text();
-                t.hAlign = (Math.max(1, attach) - 1) % 3;
-                int row = (Math.max(1, attach) - 1) / 3;
+                t.hAlign = (Math.max(1, ml.attach) - 1) % 3;
+                int row = (Math.max(1, ml.attach) - 1) / 3;
                 t.vAlign = row == 0 ? 3 : row == 1 ? 2 : 1;
                 t.multi = true;
-                t.h = textH > 0 ? textH : 0.18 * scale;
-                t.rot = Math.atan2(dirY, dirX);
-                place(t, m, tx, ty);
-                t.lines = s.split("\n", -1);
+                t.h = ml.textHeight();
+                t.rot = Math.atan2(ml.dirY, ml.dirX);
+                place(t, m, ml.tx, ml.ty);
+                t.lines = s.split("\\n", -1);
                 t.layer = lay;
-                int tc = textColor != Integer.MIN_VALUE ? textColor : ctxTextColor;
-                t.color = tc == Integer.MIN_VALUE ? col : cmColor(tc, col);
+                Integer tc = ml.textColorRaw();
+                t.color = tc == null ? col : cmColor(tc, col);
                 if (t.color == Aci.BYLAYER) t.color = col;
                 out.texts.add(t);
             }
         }
-        if (hasBlock && ctxBlock != null) {
-            String bn = blockByHandle.get(ctxBlock.toUpperCase());
+        if (ml.hasBlock && ml.ctxBlock != null) {
+            String bn = blockByHandle.get(ml.ctxBlock.toUpperCase());
             Geo g = bn == null ? null : blockGeo(bn, depth);
             if (g != null)
-                out.instance(g, m.mul(Mat.translate(bx, by)).mul(Mat.rotate(brot)).mul(Mat.scale(bsx, bsy)), lay, col);
+                out.instance(g, m.mul(Mat.translate(ml.bx, ml.by)).mul(Mat.rotate(ml.brot)).mul(Mat.scale(ml.bsx, ml.bsy)), lay, col);
         }
     }
 
@@ -1108,7 +1026,7 @@ public final class DxfParser {
         Mat mm = ocs(e, m);
         Geo g = blockGeo(e.s(2, ""), depth);
         double ix = e.d(10, 0), iy = e.d(20, 0);
-        double sx = e.d(41, 1), sy = e.d(42, sx);
+        double sx = e.d(41, 1), sy = e.d(42, 1); // DXF default for a missing Y scale is 1 (not the X scale)
         if (sx == 0) sx = 1;
         if (sy == 0) sy = 1;
         double rot = Math.toRadians(e.d(50, 0));

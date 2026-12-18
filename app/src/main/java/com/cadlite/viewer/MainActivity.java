@@ -31,8 +31,8 @@ import java.util.Arrays;
 
 public class MainActivity extends Activity {
 
-    private static final int REQ_OPEN = 1;
-    private static final int M_OPEN = 1, M_FIT = 2, M_LAYERS = 3, M_BG = 4, M_INFO = 5, M_MEASURE = 6, M_ABOUT = 7;
+    private static final int REQ_OPEN = 1, REQ_EXPORT = 2;
+    private static final int M_OPEN = 1, M_FIT = 2, M_LAYERS = 3, M_BG = 4, M_INFO = 5, M_MEASURE = 6, M_ABOUT = 7, M_EXPORT = 8;
     static final String GITHUB_URL = "https://github.com/AB0x/CadLite";
 
     private FrameLayout root;
@@ -46,6 +46,11 @@ public class MainActivity extends Activity {
     private MenuItem measureItem;
     private DwgConverter converter;
     private boolean benchMode;
+    /** Cached copies of the open drawing: the original DWG (if any) and its DXF text. */
+    private File srcDwg() { return new File(getCacheDir(), "source.dwg"); }
+    private File srcDxf() { return new File(getCacheDir(), "source.dxf"); }
+    private boolean openedDwg;
+    private MenuItem exportItem;
     private boolean busy;
 
     @Override
@@ -81,7 +86,8 @@ public class MainActivity extends Activity {
         setContentView(root);
         setTitle("CAD Lite");
         benchMode = bench != null;
-        if (bench != null && (bench.toLowerCase(java.util.Locale.ROOT).endsWith(".dwg") || start.getBooleanExtra("gestures", false))) {
+        if (bench != null && (bench.toLowerCase(java.util.Locale.ROOT).endsWith(".dwg")
+                || start.getBooleanExtra("gestures", false) || start.getBooleanExtra("export", false))) {
             // Exercise the real DWG path (WebView + LibreDWG) like a user-opened file.
             load(Uri.fromFile(new File(getFilesDir(), bench)));
             if (start.getBooleanExtra("crash", false)) {
@@ -148,10 +154,20 @@ public class MainActivity extends Activity {
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         measureItem = m.add(0, M_MEASURE, 3, "Measure (ruler)").setIcon(R.drawable.ic_ruler).setCheckable(true);
         measureItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        exportItem = m.add(0, M_EXPORT, 4, "Save as DWG");
         m.add(0, M_INFO, 4, "File info");
         m.add(0, M_BG, 5, "Light / dark background");
         m.add(0, M_ABOUT, 6, "About");
         return true;
+    }
+
+    @Override
+    public boolean onPrepareOptionsMenu(Menu m) {
+        if (exportItem != null) {
+            exportItem.setVisible(view.getDrawing() != null && !busy);
+            exportItem.setTitle(openedDwg ? "Save as DXF" : "Save as DWG");
+        }
+        return super.onPrepareOptionsMenu(m);
     }
 
     @Override
@@ -164,6 +180,7 @@ public class MainActivity extends Activity {
             case M_INFO: showInfo(); return true;
             case M_MEASURE: toggleMeasure(); return true;
             case M_ABOUT: showAbout(); return true;
+            case M_EXPORT: startExport(); return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -180,6 +197,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == REQ_OPEN && res == RESULT_OK && data != null && data.getData() != null) load(data.getData());
+        if (req == REQ_EXPORT && res == RESULT_OK && data != null && data.getData() != null) export(data.getData(), null);
     }
 
     // ------------------------------------------------------------------ loading
@@ -212,9 +230,12 @@ public class MainActivity extends Activity {
                     int n = in.read(head);
                     in.reset();
                     String sig = n > 0 ? new String(head, 0, n, "ISO-8859-1") : "";
+                    srcDwg().delete();
+                    srcDxf().delete();
                     if (sig.startsWith("AC10") || sig.startsWith("AC2")) {
                         fileFormat = "DWG " + sig.substring(0, Math.min(6, sig.length()));
-                        File dwg = new File(getCacheDir(), "in.dwg");
+                        openedDwg = true;
+                        File dwg = srcDwg();
                         copy(in, dwg);
                         convertDwg(dwg);
                     } else if (sig.startsWith("AutoCAD Binary DXF")) {
@@ -222,7 +243,10 @@ public class MainActivity extends Activity {
                         fail("Binary DXF is not supported. Save as ASCII DXF.");
                     } else {
                         fileFormat = "DXF";
-                        parseDxf(in);
+                        openedDwg = false;
+                        // Keep a copy so "Save as DWG" works without re-reading the original.
+                        copy(in, srcDxf());
+                        parseDxf(new FileInputStream(srcDxf()));
                     }
                 } catch (Throwable t) {
                     fail(t instanceof OutOfMemoryError ? "File too large for this device" : "Cannot open file: " + t.getMessage());
@@ -242,8 +266,14 @@ public class MainActivity extends Activity {
                     loadMs = System.currentTimeMillis() - loadStart;
                     benchLog("LOADED format=" + fileFormat + " ms=" + loadMs + " segments=" + d.segmentCount
                             + " texts=" + d.texts.size() + " fills=" + d.fills.size());
+                    invalidateOptionsMenu();
                     if (benchMode && getIntent().getBooleanExtra("gestures", false))
                         root.postDelayed(MainActivity.this::runGestureTest, 2500);
+                    if (benchMode && getIntent().getBooleanExtra("export", false) && !exportTested) {
+                        exportTested = true;
+                        final File target = new File(getFilesDir(), "exported." + (openedDwg ? "dxf" : "dwg"));
+                        root.postDelayed(() -> export(null, target), 1500);
+                    }
                     if (d.batches.isEmpty() && d.texts.isEmpty() && d.fills.isEmpty()) {
                         showStatus("No model-space geometry found");
                     } else {
@@ -262,7 +292,7 @@ public class MainActivity extends Activity {
         runOnUiThread(new Runnable() {
             @Override public void run() {
                 converter = new DwgConverter();
-                converter.convert(MainActivity.this, root, dwg, new File(getCacheDir(), "out.dxf"),
+                converter.convert(MainActivity.this, root, dwg, srcDxf(),
                         new DwgConverter.Callback() {
                             @Override public void progress(String msg) {
                                 showStatus(msg);
@@ -279,10 +309,8 @@ public class MainActivity extends Activity {
                                             parseDxf(new FileInputStream(dxf));
                                         } catch (Throwable t) {
                                             fail(t instanceof OutOfMemoryError ? "File too large for this device" : "Cannot read: " + t.getMessage());
-                                        } finally {
-                                            dxf.delete();
-                                            dwg.delete();
                                         }
+                                        // source.dwg and source.dxf are kept for "Save as DXF".
                                     }
                                 }, "parser").start();
                             }
@@ -340,6 +368,120 @@ public class MainActivity extends Activity {
                 .setNeutralButton("All on", (dlg, w) -> { Arrays.fill(d.layerVisible, true); view.refresh(); })
                 .setNegativeButton("All off", (dlg, w) -> { Arrays.fill(d.layerVisible, false); view.refresh(); })
                 .show();
+    }
+
+    // ------------------------------------------------------------------ export (DXF <-> DWG)
+    private boolean exportTested;
+
+    private void startExport() {
+        if (busy || view.getDrawing() == null) return;
+        String base = fileName == null ? "drawing" : fileName.replaceAll("(?i)\\.(dxf|dwg|dwt)$", "");
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/octet-stream");
+        i.putExtra(Intent.EXTRA_TITLE, base + (openedDwg ? ".dxf" : ".dwg"));
+        startActivityForResult(i, REQ_EXPORT);
+    }
+
+    /**
+     * Writes the open drawing in the other format to {@code uri} (or {@code file} in self-tests).
+     * DWG -> DXF uses the DXF already produced when the DWG was opened.
+     * DXF -> DWG replaces multileaders with plain objects, then LibreDWG writes an AutoCAD 2000 DWG.
+     */
+    private void export(final Uri uri, final File file) {
+        if (busy) return;
+        busy = true;
+        invalidateOptionsMenu();
+        final long t0 = System.currentTimeMillis();
+        if (openedDwg) {
+            showStatus("Saving DXF…");
+            new Thread(() -> {
+                try {
+                    deliver(srcDxf(), uri, file);
+                    exported("DXF", file, t0, 0);
+                } catch (Throwable t) {
+                    exportFailed("Could not save DXF: " + t.getMessage());
+                }
+            }, "export").start();
+            return;
+        }
+        showStatus("Preparing DWG…");
+        new Thread(() -> {
+            final File clean = new File(getCacheDir(), "export_clean.dxf");
+            final File dwg = new File(getCacheDir(), "export.dwg");
+            try {
+                final int leaders = com.cadlite.viewer.core.DxfDowngrade.explodeMultileaders(srcDxf(), clean);
+                runOnUiThread(() -> {
+                    converter = new DwgConverter();
+                    converter.toDwg(MainActivity.this, root, clean, dwg, new DwgConverter.Callback() {
+                        @Override public void progress(String msg) { showStatus(msg); benchLog("PROGRESS " + msg); }
+
+                        @Override public void done(File out, String error) {
+                            converter = null;
+                            clean.delete();
+                            if (out == null) { exportFailed(error); return; }
+                            new Thread(() -> {
+                                try {
+                                    deliver(out, uri, file);
+                                    exported("DWG", file, t0, leaders);
+                                } catch (Throwable t) {
+                                    exportFailed("Could not save DWG: " + t.getMessage());
+                                } finally {
+                                    out.delete();
+                                }
+                            }, "export-save").start();
+                        }
+                    });
+                });
+            } catch (Throwable t) {
+                clean.delete();
+                exportFailed(t instanceof OutOfMemoryError ? "File too large to convert on this device" : "Could not prepare DWG: " + t.getMessage());
+            }
+        }, "export").start();
+    }
+
+    /** Copies the converted file to the chosen document (or test file). */
+    private void deliver(File src, Uri uri, File file) throws IOException {
+        try (InputStream in = new FileInputStream(src);
+             OutputStream out = uri != null ? getContentResolver().openOutputStream(uri, "wt") : new FileOutputStream(file)) {
+            if (out == null) throw new IOException("cannot write to the chosen location");
+            byte[] buf = new byte[1 << 16];
+            int r;
+            while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+        }
+    }
+
+    private void exported(final String fmt, final File file, final long t0, final int leaders) {
+        if (file != null) {
+            String sig = "";
+            try (InputStream in = new FileInputStream(file)) {
+                byte[] h = new byte[6];
+                int n = in.read(h);
+                sig = n > 0 ? new String(h, 0, n, "ISO-8859-1") : "";
+            } catch (IOException ignored) {}
+            benchLog("EXPORTED format=" + fmt + " bytes=" + file.length() + " sig=" + sig.trim()
+                    + " multileaders_replaced=" + leaders + " ms=" + (System.currentTimeMillis() - t0));
+        }
+        runOnUiThread(() -> {
+            busy = false;
+            invalidateOptionsMenu();
+            showStatus(null);
+            String msg = "DWG".equals(fmt)
+                    ? "Saved as DWG (AutoCAD 2000 format)" + (leaders > 0 ? " — " + leaders + " multileaders converted to lines and text" : "")
+                    : "Saved as DXF";
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+            if (benchMode && file != null) root.postDelayed(() -> load(Uri.fromFile(file)), 1500);
+        });
+    }
+
+    private void exportFailed(final String msg) {
+        benchLog("EXPORT_FAILED " + msg);
+        runOnUiThread(() -> {
+            busy = false;
+            invalidateOptionsMenu();
+            showStatus(null);
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+        });
     }
 
     private void showInfo() {

@@ -44,7 +44,18 @@ final class DwgConverter {
     private boolean finished;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
+    /** DWG -> DXF (used when opening a DWG and for "Save as DXF"). */
     void convert(Context ctx, ViewGroup host, final File dwg, final File dxf, Callback callback) {
+        run(ctx, host, dwg, dxf, "dwg2dxf", callback);
+    }
+
+    /** DXF -> DWG in AutoCAD 2000 format (for "Save as DWG"). */
+    void toDwg(Context ctx, ViewGroup host, final File dxf, final File dwg, Callback callback) {
+        run(ctx, host, dxf, dwg, "dxf2dwg", callback);
+    }
+
+    private void run(Context ctx, ViewGroup host, final File input, final File output, final String mode, Callback callback) {
+        final File dwg = input, dxf = output;
         this.cb = callback;
         try {
             out = new FileOutputStream(dxf);
@@ -91,11 +102,13 @@ final class DwgConverter {
                 if (!url.startsWith(HOST)) return deny();
                 String path = url.substring(HOST.length());
                 try {
+                    int q = path.indexOf('?');
+                    if (q >= 0) path = path.substring(0, q);
                     switch (path) {
                         case "index.html": return res("text/html", app.getAssets().open("dwg/index.html"));
-                        case "libredwg-web.js": return res("text/javascript", app.getAssets().open("dwg/libredwg-web.js"));
-                        case "libredwg-web.wasm": return res("application/wasm", app.getAssets().open("dwg/libredwg-web.wasm"));
-                        case "input.dwg": return res("application/octet-stream", new FileInputStream(dwg));
+                        case "engine.js": return res("text/javascript", app.getAssets().open("dwg/engine.js"));
+                        case "engine.wasm": return res("application/wasm", app.getAssets().open("dwg/engine.wasm"));
+                        case "input.bin": return res("application/octet-stream", new FileInputStream(input));
                         default: return deny();
                     }
                 } catch (IOException e) {
@@ -106,7 +119,7 @@ final class DwgConverter {
         // A tiny invisible view keeps JS timers running on all WebView versions.
         host.addView(web, new ViewGroup.LayoutParams(1, 1));
         web.setAlpha(0f);
-        web.loadUrl(HOST + "index.html");
+        web.loadUrl(HOST + "index.html?mode=" + mode);
         main.postDelayed(new Runnable() {
             @Override public void run() { finish(null, "Timed out converting DWG"); }
         }, 180_000);

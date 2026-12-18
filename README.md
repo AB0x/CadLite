@@ -8,6 +8,9 @@ no AndroidX). It needs no permissions and makes no network access.
   Large DWGs are streamed to the parser; if the phone runs out of memory converting one, the app shows a
   message instead of closing. DWG needs an up-to-date "Android System WebView" (version 85 or newer).
 - Pan, pinch-zoom, **double-tap to zoom in, two-finger tap to zoom out**, **Fit** (zoom extents, stray far-away objects ignored)
+- **Save as DWG / Save as DXF** (menu): converts the open drawing to the other format. DWG is written in
+  AutoCAD 2000 format (opens in every AutoCAD since 2000); multileaders, which that format can't hold,
+  become plain lines, arrows and text, the same way AutoCAD converts them when saving to older versions.
 - **Ruler**: tap two points (snaps to line end points) for distance, ΔX, ΔY and angle, in the drawing's units
 - **File info** (format/version, units, layers, object counts, extents, load time) and **About**
 - **Layers** on/off (frozen/off layers start hidden), dark/light background
@@ -62,7 +65,7 @@ The release build is minified and signed with the debug key, so it installs dire
 For Play Store use, add your own signing key.
 
 ## Licence note
-DWG support uses LibreDWG (via `@mlightcad/libredwg-web`), which is GPL‑3.0. That is fine for
+DWG support uses LibreDWG 0.15 (compiled to WebAssembly from `engine/`), which is GPL‑3.0. That is fine for
 personal or internal use. If you distribute the app, it must be GPL‑3.0 compatible. To ship
 without GPL, remove `app/src/main/assets/dwg/` and the app becomes DXF-only.
 
@@ -79,5 +82,6 @@ app/src/main/java/com/cadlite/viewer/
   core/DxfParser.java   streaming DXF parser + tessellation
   core/Drawing.java     render-ready batches, extents, color resolve
   core/Geo.java, Mat.java, Aci.java
-app/src/main/assets/dwg/  index.html + libredwg-web.js/.wasm
+app/src/main/assets/dwg/  index.html + engine.js/.wasm (built by .github/workflows/engine.yml)
+engine/                   cadlite_engine.c (DWG<->DXF wrapper), build.sh, test.mjs
 ```

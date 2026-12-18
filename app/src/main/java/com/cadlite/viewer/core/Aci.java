@@ -50,6 +50,18 @@ public final class Aci {
         return 0xFF000000 | RGB[aci];
     }
 
+    /** Nearest ACI index (1..255) for an RGB colour. */
+    public static int nearest(int rgb) {
+        int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255, best = 7;
+        long bd = Long.MAX_VALUE;
+        for (int i = 1; i < 256; i++) {
+            int c = RGB[i], dr = ((c >> 16) & 255) - r, dg = ((c >> 8) & 255) - g, db = (c & 255) - b;
+            long d = (long) dr * dr + (long) dg * dg + (long) db * db;
+            if (d < bd) { bd = d; best = i; }
+        }
+        return best;
+    }
+
     public static int fromTrueColor(int rgb) {
         return 0xFF000000 | (rgb & 0xFFFFFF);
     }

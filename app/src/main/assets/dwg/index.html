@@ -3,19 +3,22 @@
 <script>
 // Report any error, even one that stops the module below from loading at all.
 window.addEventListener('error', function (e) {
-  Android.fail('DWG engine error: ' + (e && e.message ? e.message : e));
+  Android.fail('Converter error: ' + (e && e.message ? e.message : e));
 });
 window.addEventListener('unhandledrejection', function (e) {
-  Android.fail('DWG engine error: ' + (e && e.reason && e.reason.message ? e.reason.message : e && e.reason));
+  Android.fail('Converter error: ' + (e && e.reason && e.reason.message ? e.reason.message : e && e.reason));
 });
-if (typeof BigInt64Array === 'undefined' || typeof WebAssembly === 'undefined') {
-  Android.fail('This phone\'s Android System WebView is too old to open DWG files. ' +
-               'Update "Android System WebView" (or Chrome) from the Play Store, or open a DXF instead.');
+if (typeof WebAssembly === 'undefined') {
+  Android.fail('This phone\'s Android System WebView is too old for DWG files. ' +
+               'Update "Android System WebView" (or Chrome) from the Play Store, or use DXF.');
 }
 </script>
 <script type="module">
-// DXF output is streamed to the app through a virtual device instead of being stored in
-// WebAssembly memory (saves the whole DXF size plus re-allocation copies on large drawings).
+// CAD Lite conversion engine (LibreDWG compiled to WebAssembly).
+//   ?mode=dwg2dxf : DWG -> DXF      ?mode=dxf2dwg : DXF -> DWG (AutoCAD 2000)
+// Output is streamed to the app through a virtual device instead of being kept in
+// WebAssembly memory (saves the whole output size plus re-allocation copies).
+const mode = new URLSearchParams(location.search).get('mode') === 'dxf2dwg' ? 'dxf2dwg' : 'dwg2dxf';
 const FLUSH = 1 << 19;
 let pending = [], pendingLen = 0, total = 0, lastReport = 0;
 
@@ -32,18 +35,19 @@ function flush() {
   total += all.length;
   if (total - lastReport >= (4 << 20)) {
     lastReport = total;
-    Android.progress('Converting DWG… ' + (total / 1048576).toFixed(0) + ' MB');
+    Android.progress('Converting… ' + (total / 1048576).toFixed(0) + ' MB');
   }
 }
 
 (async () => {
   try {
-    Android.progress('Loading DWG engine…');
-    const createModule = (await import('./libredwg-web.js')).default;
-    const m = await createModule();
+    Android.progress('Loading converter…');
+    const createEngine = (await import('./engine.js')).default;
+    const m = await createEngine();
     const dev = m.FS.makedev(64, 0);
     m.FS.registerDevice(dev, {
       open() {}, close() {}, read() { return 0; },
+      llseek(stream, offset, whence) { return offset; },
       write(stream, buffer, offset, length) {
         pending.push(buffer.slice(offset, offset + length));
         pendingLen += length;
@@ -51,18 +55,39 @@ function flush() {
         return length;
       },
     });
-    m.FS.mkdev('/out.dxf', dev);
-    Android.progress('Reading DWG…');
-    let buf = new Uint8Array(await (await fetch('input.dwg')).arrayBuffer());
-    m.FS.writeFile('/in.dwg', buf);
+    m.FS.mkdev('/out.bin', dev);
+    Android.progress(mode === 'dxf2dwg' ? 'Reading DXF…' : 'Reading DWG…');
+    let buf = new Uint8Array(await (await fetch('input.bin')).arrayBuffer());
+    m.FS.writeFile('/in.bin', buf);
     buf = null;
-    const err = m.dwg_write_dxf('/in.dwg', '/out.dxf');
+    let err;
+    if (mode === 'dxf2dwg') {
+      // LibreDWG's DWG writer refuses an existing output path (like the stream device), so it
+      // writes an in-memory file that is then sent in chunks. DWG output is compact.
+      Android.progress('Writing DWG…');
+      err = m.ccall('cl_dxf2dwg', 'number', ['string', 'string'], ['/in.bin', '/out.dwg']);
+      try { m.FS.unlink('/in.bin'); } catch (e) {}
+      if (err < 128) {
+        const data = m.FS.readFile('/out.dwg');
+        for (let i = 0; i < data.length; i += FLUSH) {
+          pending.push(data.subarray(i, Math.min(i + FLUSH, data.length)));
+          pendingLen += Math.min(FLUSH, data.length - i);
+          flush();
+        }
+      }
+    } else {
+      err = m.ccall('cl_dwg2dxf', 'number', ['string', 'string'], ['/in.bin', '/out.bin']);
+    }
     flush();
-    try { m.FS.unlink('/in.dwg'); } catch (e) {}
-    if (total === 0) { Android.fail('Could not read this DWG (LibreDWG error ' + err + ')'); return; }
+    try { m.FS.unlink('/in.bin'); } catch (e) {}
+    if (err >= 128 || total === 0) {
+      Android.fail((mode === 'dxf2dwg' ? 'Could not write this drawing as DWG' : 'Could not read this DWG') +
+                   ' (LibreDWG error 0x' + err.toString(16) + ')');
+      return;
+    }
     Android.done();
   } catch (e) {
-    Android.fail('DWG conversion failed: ' + (e && e.message ? e.message : e));
+    Android.fail('Conversion failed: ' + (e && e.message ? e.message : e));
   }
 })();
 </script>

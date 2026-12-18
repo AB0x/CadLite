@@ -6,6 +6,7 @@ import random
 import sys
 
 import ezdxf
+from ezdxf.math import Vec2
 
 random.seed(1)
 out = sys.argv[1] if len(sys.argv) > 1 else "test.dxf"
@@ -113,5 +114,12 @@ for a in range(N):
                                                 "insert": (ox + 8, oy + 1 + c * 0.4), "rotation": 90 * (c % 2)})
     msp.add_mtext("S.P / 2 TR\\P(ASSUMED)", dxfattribs={"layer": "E-TEXT", "char_height": 0.15,
                                                          "insert": (ox + 6, oy + 14)})
+    if a % 4 == 0:  # some multileaders (AutoCAD 2008+ objects) to exercise DWG export
+        for c in range(3):
+            ml = msp.add_multileader_mtext("Standard", dxfattribs={"layer": "E-TEXT"})
+            ml.set_content("C%d /DB-APT%d" % (c, a), char_height=0.15)
+            ml.add_leader_line(ezdxf.render.mleader.ConnectionSide.left,
+                               [Vec2(ox + 2 + c, oy + 6.5)])
+            ml.build(insert=Vec2(ox + 3.2 + c, oy + 7.2 + c * 0.4))
 doc.saveas(out)
 print("written", out)

@@ -40,13 +40,11 @@ run() { # name, wait-for-regex, extra am args...
   T_ADB=20 A exec-out screencap -p > $OUT/${name}_final.png
   echo "$T" > $OUT/$name.txt
   if T_ADB=10 A shell pidof $PKG > /dev/null; then echo "APP_ALIVE" >> $OUT/$name.txt; else echo "APP_DEAD" >> $OUT/$name.txt; fi
-  T_ADB=20 A logcat -d -s CADBENCH:* CadLite:* AndroidRuntime:E chromium:* cr_AwContents:* DEBUG:* > $OUT/${name}_logcat.txt
+  T_ADB=20 A logcat -d -s CADBENCH:* CadLite:* AndroidRuntime:* ActivityManager:* ActivityTaskManager:* lowmemorykiller:* libc:* DEBUG:* > $OUT/${name}_logcat.txt
   log "done $name: $(tr '\n' ' ' < $OUT/$name.txt | cut -c1-200)"
 }
 
-run dwg_open   "LOADED|FAILED" --es bench example_2018.dwg
-run dwg_crash  "FAILED|LOADED" --es bench sample_2018.dwg --ez crash true
-run export_to_dwg "LOADED format=DWG|FAILED" --es bench heavy.dxf --ez export true
-run export_to_dxf "LOADED format=DXF|FAILED" --es bench example_2018.dwg --ez export true
-run features   "DONE|FAILED"   --es bench heavy.dxf --ez gestures true
+run export_to_dxf  "LOADED format=DXF|FAILED" --es bench example_2018.dwg --ez export true
+run export_to_dxf2 "LOADED format=DXF|FAILED" --es bench example_2018.dwg --ez export true
+run export_to_dwg  "LOADED format=DWG|FAILED" --es bench heavy.dxf --ez export true
 log "all done"

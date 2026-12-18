@@ -1,0 +1,34 @@
+name: Build conversion engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [perf]
+    paths: ['engine/**', '.github/workflows/engine.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 3.1.74
+      - name: Install ninja
+        run: sudo apt-get update -q && sudo apt-get install -y -q ninja-build
+      - name: Build LibreDWG engine (WebAssembly)
+        run: bash engine/build.sh
+      - name: Smoke test in Node
+        run: |
+          curl -sSfL -o /tmp/sample.dwg https://raw.githubusercontent.com/LibreDWG/libredwg/master/test/test-data/example_2018.dwg
+          node engine/test.mjs app/src/main/assets/dwg /tmp/sample.dwg
+      - name: Commit engine files
+        run: |
+          git config user.name "cadlite-engine-bot"
+          git config user.email "cadlite-engine-bot@users.noreply.github.com"
+          git add app/src/main/assets/dwg/engine.js app/src/main/assets/dwg/engine.wasm
+          git commit -m "Engine: LibreDWG WebAssembly build (DWG read + DXF read + DWG write)" || echo "no change"
+          git push origin HEAD:${GITHUB_REF_NAME}

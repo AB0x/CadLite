@@ -1,0 +1,32 @@
+--------- beginning of system
+12-22 08:32:33.028   522   552 W ActivityManager: Slow operation: 110ms so far, now at startProcess: returned from zygote!
+12-22 08:32:33.033   522   552 W ActivityManager: Slow operation: 115ms so far, now at startProcess: done updating battery stats
+12-22 08:32:33.033   522   552 W ActivityManager: Slow operation: 115ms so far, now at startProcess: building log message
+12-22 08:32:33.033   522   552 I ActivityManager: Start proc 6289:com.cadpro.app/u0a192 for next-top-activity {com.cadpro.app/com.cadpro.app.MainActivity}
+12-22 08:32:33.033   522   552 W ActivityManager: Slow operation: 115ms so far, now at startProcess: starting to update pids map
+12-22 08:32:33.033   522   552 W ActivityManager: Slow operation: 115ms so far, now at startProcess: done updating pids map
+12-22 08:32:33.040   522   542 W ActivityManager: setHasOverlayUi called on unknown pid: 3486
+12-22 08:32:33.697   522  2392 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6289
+--------- beginning of main
+12-22 08:32:36.456  6289  6289 I CADPRO  : LOADED objects=8490
+12-22 08:32:37.958  6289  6289 I CADPRO  : SHOT_open
+12-22 08:32:40.314   522  1937 W ActivityManager: stopServiceToken startId 1107 is last, but have 1 remaining args
+12-22 08:32:42.118  6289  6289 I CADPRO  : select all 8490 objects ms=355
+12-22 08:32:43.620  6289  6289 I CADPRO  : SHOT_all
+12-22 08:32:46.246   522   612 D ActivityManager: freezing 2204 com.google.android.as.oss
+12-22 08:32:47.577  6289  6289 I CADPRO  : MESSAGE 8490 objects erased
+12-22 08:32:47.578  6289  6289 I CADPRO  : erase all ms=153
+12-22 08:32:47.582  6289  6289 I CADPRO  : ok   all erased
+12-22 08:32:49.398  6289  6289 I CADPRO  : undo ms=315
+12-22 08:32:49.401  6289  6289 I CADPRO  : ok   undo restores
+12-22 08:32:49.611   522   612 D ActivityManager: freezing 2083 com.google.android.contacts
+12-22 08:32:51.046  6289  6289 I CADPRO  : MESSAGE 120 similar objects selected
+12-22 08:32:51.047  6289  6289 I CADPRO  : similar ms=132
+12-22 08:32:52.027  6289  6289 I CADPRO  : move one ms=458
+12-22 08:32:53.444   522   612 D ActivityManager: freezing 836 com.google.android.permissioncontroller
+12-22 08:32:53.529  6289  6289 I CADPRO  : SHOT_final
+12-22 08:32:57.334  6289  6289 I CADPRO  : fails=0
+12-22 08:32:57.334  6289  6289 I CADPRO  : DONE
+12-22 08:32:59.051   522  2476 D ActivityManager: sync unfroze 3292 com.google.android.gms.unstable for 6
+12-22 08:32:59.227   522  2565 D ActivityManager: sync unfroze 3819 com.google.android.rkpdapp for 6
+12-22 08:33:00.032   522   819 D ActivityManager: sync unfroze 836 com.google.android.permissioncontroller for 6

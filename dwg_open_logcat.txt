@@ -1,0 +1,23 @@
+--------- beginning of system
+12-22 08:33:43.221   522   552 I ActivityManager: Start proc 7124:com.cadlite.viewer/u0a193 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-22 08:33:43.683   522  1718 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7124
+12-22 08:33:43.851   522  2353 D ActivityManager: sync unfroze 3129 com.google.android.webview:webview_service for 6
+12-22 08:33:43.861   522   552 I ActivityManager: Start proc 7159:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0}
+12-22 08:33:43.890   522  2476 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99002. pid: 7159
+--------- beginning of main
+12-22 08:33:44.860  7124  7213 I CadLite : dwg: Loading converter…
+12-22 08:33:45.282  7124  7124 I CADBENCH: PROGRESS Loading converter…
+12-22 08:33:45.444  7124  7213 I CadLite : dwg: Reading DWG…
+12-22 08:33:45.445  7124  7124 I CADBENCH: PROGRESS Reading DWG…
+12-22 08:33:46.089   522  2536 I ActivityManager: Killing 7159:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a193i2 (adj 0): isolated not needed
+12-22 08:33:46.618  7124  7124 I CADBENCH: LOADED format=DWG AC1032 ms=2861 segments=109886 texts=15 fills=14
+12-22 08:33:46.631   522   612 D ActivityManager: freezing 2611 com.android.externalstorage
+12-22 08:33:46.755   522  1937 D ActivityManager: sync unfroze 3292 com.google.android.gms.unstable for 6
+12-22 08:33:47.383   522   612 D ActivityManager: freezing 3041 com.google.android.documentsui
+12-22 08:33:47.774   522   612 D ActivityManager: freezing 2659 com.google.android.tts
+12-22 08:33:47.824   522   612 D ActivityManager: freezing 1732 com.google.android.apps.youtube.music
+12-22 08:33:48.185   522   612 D ActivityManager: freezing 3954 com.google.android.projection.gearhead:shared
+12-22 08:33:48.194   522   612 D ActivityManager: freezing 6809 com.google.android.apps.docs
+12-22 08:33:48.223   522   612 D ActivityManager: freezing 4990 com.google.android.googlequicksearchbox
+12-22 08:33:48.383   522   612 D ActivityManager: freezing 4000 com.google.android.gm
+12-22 08:33:48.443   522   612 D ActivityManager: freezing 1776 com.google.android.youtube

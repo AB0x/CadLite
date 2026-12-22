@@ -1,0 +1,19 @@
+--------- beginning of system
+12-22 08:34:17.955   522   542 W ActivityManager: setHasOverlayUi called on unknown pid: 7592
+12-22 08:34:17.986   522   552 I ActivityManager: Start proc 7742:com.cadlite.viewer/u0a193 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-22 08:34:18.428   522  1211 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7742
+12-22 08:34:19.927   522   612 D ActivityManager: freezing 3129 com.google.android.webview:webview_service
+--------- beginning of main
+12-22 08:34:21.038  7742  7742 I CADBENCH: LOADED format=DXF ms=2374 segments=710340 texts=3450 fills=2610
+12-22 08:34:23.542  7742  7742 I CADBENCH: GESTURE double_tap zoom_ratio=2.500 (expect 2.500)
+12-22 08:34:24.344  7742  7742 I CADBENCH: GESTURE two_finger_tap zoom_ratio=0.400 (expect 0.400)
+12-22 08:34:26.001   522   612 D ActivityManager: freezing 5707 com.google.android.gms.ui
+12-22 08:34:26.647  7742  7742 I CADBENCH: RULER Distance: 69.807 m|ΔX 61.348   ΔY -33.308   Angle 331.50°|Tap again to start a new measurement.
+12-22 08:34:26.648  7742  7742 I CADBENCH: SHOT_measure
+12-22 08:34:27.586   522   612 D ActivityManager: freezing 5585 com.google.android.gms
+12-22 08:34:27.640   522   612 D ActivityManager: freezing 1518 android.process.acore
+12-22 08:34:29.362   522   612 D ActivityManager: freezing 1834 com.google.process.gservices
+12-22 08:34:29.671  7742  7742 I CADBENCH: SHOT_info
+12-22 08:34:32.688  7742  7742 I CADBENCH: SHOT_about
+12-22 08:34:33.944   522  2392 D ActivityManager: sync unfroze 5585 com.google.android.gms for 6
+12-22 08:34:35.689  7742  7742 I CADBENCH: DONE

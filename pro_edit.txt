@@ -1,0 +1,73 @@
+LOADED objects=59
+SHOT_open
+ok   tap circle selected 1
+ok   it is a circle: Circle
+ok   tap again selected 0
+ok   type -3,0
+ok   type 2<90
+ok   type #500030,2700003
+ok   line chain count 64 expected 64
+SHOT_polyline
+ok   polyline undo point
+ok   polyline count 65 expected 65
+ok   type 3,2
+ok   rectangle count 66 expected 66
+MESSAGE New objects use colour 1
+ok   type 1.5
+ok   circle count 67 expected 67
+ok   circle r
+MESSAGE New objects use their layer's colour
+SHOT_textdialog
+ok   arabic text count 68 expected 68
+SHOT_editdialog
+ok   edited text: غرفة الكهرباء رقم 2
+ok   height
+ok   edit text count 68 expected 68
+SHOT_window
+ok   window selected 1
+ok   type 0.5,0.25
+ok   move
+ok   type 0,0
+ok   type 0,3
+ok   type 0,6
+SHOT_copy
+ok   copies count 70 expected 70
+SHOT_rotate
+ok   rotate 90
+ok   rotate count 70 expected 70
+SHOT_mirrordialog
+ok   mirror keep count 71 expected 71
+ok   mirrored box
+SHOT_crosshair
+ok   crosshair move ends tool
+ok   colour
+SHOT_blockdialog
+ok   block count 69 expected 69
+ok   block name Block "رمز-1"
+ok   explode count 71 expected 71
+ok   explode selected 3
+ok   undo explode
+MESSAGE 6 similar objects selected
+ok   similar 6
+SHOT_similar
+MESSAGE 6 objects erased
+SHOT_edited
+ok   undo all (19) count 59
+ok   redo all
+fails=0
+MESSAGE Saved
+SAVED DXF bytes=91996
+ok   clean after save
+ok   reopened DXF count 63 expected 63
+ok   Arabic text survived
+SHOT_dxf
+MESSAGE Saved as DWG (AutoCAD 2000 format)
+SAVED DWG bytes=26473
+MESSAGE 3 multileaders were saved as lines and text
+ok   clean after save
+ok   reopened DWG count 72 expected 63
+ok   Arabic text survived
+SHOT_dwg
+fails=0
+DONE
+APP_ALIVE

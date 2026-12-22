@@ -1,0 +1,28 @@
+--------- beginning of system
+12-22 08:34:08.639   522   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-22 08:34:08.640   522   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating battery stats
+12-22 08:34:08.640   522   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: building log message
+12-22 08:34:08.640   522   552 I ActivityManager: Start proc 7592:com.cadlite.viewer/u0a193 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-22 08:34:08.640   522   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: starting to update pids map
+12-22 08:34:08.640   522   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating pids map
+12-22 08:34:08.688   522   542 W ActivityManager: setHasOverlayUi called on unknown pid: 7410
+12-22 08:34:08.959   522   901 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7592
+12-22 08:34:09.117   522   552 I ActivityManager: Start proc 7622:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0}
+12-22 08:34:09.147   522  2055 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99006. pid: 7622
+--------- beginning of main
+12-22 08:34:09.323  7592  7671 I CadLite : dwg: Loading converter…
+12-22 08:34:09.872  7592  7592 I CADBENCH: PROGRESS Loading converter…
+12-22 08:34:09.876   522   612 D ActivityManager: freezing 3819 com.google.android.rkpdapp
+12-22 08:34:10.493   522   612 D ActivityManager: freezing 3292 com.google.android.gms.unstable
+12-22 08:34:10.597  7592  7671 I CadLite : dwg: Reading DWG…
+12-22 08:34:10.597  7592  7592 I CADBENCH: PROGRESS Reading DWG…
+12-22 08:34:11.151   522  2055 I ActivityManager: Killing 7622:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a193i6 (adj 0): isolated not needed
+12-22 08:34:11.525   522   612 D ActivityManager: freezing 836 com.google.android.permissioncontroller
+12-22 08:34:11.717  7592  7592 I CADBENCH: LOADED format=DWG AC1032 ms=2712 segments=109886 texts=15 fills=14
+12-22 08:34:13.221  7592  7693 I CADBENCH: EXPORTED format=DXF bytes=720653 sig=999
+12-22 08:34:13.221  7592  7693 I CADBENCH: L multileaders_replaced=0 ms=2
+12-22 08:34:15.041  7592  7592 I CADBENCH: LOADED format=DXF ms=308 segments=109886 texts=15 fills=14
+12-22 08:34:15.186   522   612 D ActivityManager: freezing 4311 com.google.android.apps.messaging
+12-22 08:34:15.186   522   612 D ActivityManager: freezing 1569 com.google.android.apps.wellbeing
+12-22 08:34:15.186   522   612 D ActivityManager: freezing 2019 android.process.media
+12-22 08:34:15.982   522   551 D ActivityManager: sync unfroze 5707 com.google.android.gms.ui for 3

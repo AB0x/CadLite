@@ -1,0 +1,10 @@
+--------- beginning of system
+12-22 08:33:00.353   522   605 D ActivityManager: sync unfroze 2083 com.google.android.contacts for 6
+12-22 08:33:00.590   522   552 I ActivityManager: Start proc 6521:com.cadpro.app/u0a192 for next-top-activity {com.cadpro.app/com.cadpro.app.MainActivity}
+12-22 08:33:00.663   522   552 W ActivityManager: Slow operation: 102ms so far, now at startProcess: done updating pids map
+12-22 08:33:01.008   522  2315 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6521
+12-22 08:33:01.060   522   542 W ActivityManager: setHasOverlayUi called on unknown pid: 6289
+12-22 08:33:03.786   522   612 D ActivityManager: freezing 5244 com.google.android.settings.intelligence
+12-22 08:33:03.787   522   612 D ActivityManager: freezing 4311 com.google.android.apps.messaging
+12-22 08:33:03.787   522   612 D ActivityManager: freezing 1569 com.google.android.apps.wellbeing
+12-22 08:33:03.787   522   612 D ActivityManager: freezing 2019 android.process.media

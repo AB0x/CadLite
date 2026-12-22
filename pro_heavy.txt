@@ -1,0 +1,16 @@
+LOADED objects=8490
+SHOT_open
+select all 8490 objects ms=355
+SHOT_all
+MESSAGE 8490 objects erased
+erase all ms=153
+ok   all erased
+undo ms=315
+ok   undo restores
+MESSAGE 120 similar objects selected
+similar ms=132
+move one ms=458
+SHOT_final
+fails=0
+DONE
+APP_ALIVE

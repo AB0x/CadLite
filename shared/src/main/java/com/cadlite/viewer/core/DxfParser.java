@@ -149,8 +149,95 @@ public final class DxfParser {
         if (vl == null) return false;
         try { code = Integer.parseInt(cl.trim()); } catch (NumberFormatException e) { code = -9999; }
         value = vl;
+        if (keep && (code == 5 || code == 105)) {
+            try { maxHandle = Math.max(maxHandle, Long.parseLong(vl.trim(), 16)); } catch (NumberFormatException ignored) {}
+        }
         return true;
     }
+
+    // ---------------------------------------------------------------- editing support (EditDoc)
+    /** Set when opened for editing: objects, blocks and handles are kept. */
+    boolean keep;
+    long maxHandle;
+    final List<EObj> objs = new ArrayList<>();
+    final Map<String, String> tableHandle = new HashMap<>();
+    String modelSpace; // handle of the *Model_Space block record
+    final List<Boolean> layerLocked = new ArrayList<>();
+    Charset charset;
+
+    static final class ListSource implements EntSource {
+        final Ent[] list;
+        int i;
+        ListSource(Ent[] list) { this.list = list; }
+        public Ent next() { return list != null && i < list.length ? list[i++] : null; }
+        public void pushBack(Ent e) { i--; }
+    }
+
+    /** Tessellates one kept object into out (relative to the drawing origin). */
+    void emitObj(EObj o, Geo out) {
+        int nt = out.texts.size(), nf = out.fills.size();
+        out.curOwner = o.id;
+        out.track = true;
+        out.resetBox();
+        try { emit(o.head, new ListSource(o.kids), out, Mat.translate(-ox, -oy), 0); } catch (IOException ignored) {}
+        for (int k = nt; k < out.texts.size(); k++) {
+            Geo.Text t = out.texts.get(k);
+            t.owner = o.id;
+            double[] q = t.corners();
+            for (int i = 0; i < 8; i += 2) out.box((float) q[i], (float) q[i + 1], (float) q[i], (float) q[i + 1]);
+        }
+        for (int k = nf; k < out.fills.size(); k++) {
+            Geo.Fill f = out.fills.get(k);
+            f.owner = o.id;
+            for (float[] lp : f.loops) for (int q = 0; q + 1 < lp.length; q += 2) out.box(lp[q], lp[q + 1], lp[q], lp[q + 1]);
+        }
+        o.x0 = out.bx0; o.y0 = out.by0; o.x1 = out.bx1; o.y1 = out.by1;
+        o.layer = layer(o.head.s(8, "0"));
+    }
+
+    /** Tessellates an entity with an explicit transform. */
+    void emitAt(EObj o, Geo out, Mat m) {
+        try { emit(o.head, new ListSource(o.kids), out, m, 0); } catch (IOException ignored) {}
+    }
+
+    /** Reads an entity's followers (VERTEX/ATTRIB ... SEQEND). */
+    private static Ent[] kids(Ent e, EntSource src) throws IOException {
+        boolean pl = "POLYLINE".equals(e.type);
+        if (!pl && !("INSERT".equals(e.type) && e.i(66, 0) == 1)) return null;
+        List<Ent> l = new ArrayList<>();
+        Ent x;
+        while ((x = src.next()) != null) {
+            boolean end = "SEQEND".equals(x.type);
+            if (!end && !(pl ? "VERTEX" : "ATTRIB").equals(x.type)) { src.pushBack(x); break; }
+            x.compact();
+            l.add(x);
+            if (end) break;
+        }
+        return l.toArray(new Ent[0]);
+    }
+
+    /** Groups a flat entity list (block content) into objects. */
+    static List<EObj> group(List<Ent> ents) {
+        List<EObj> out = new ArrayList<>();
+        ListSource src = new ListSource(ents.toArray(new Ent[0]));
+        Ent e;
+        try {
+            while ((e = src.next()) != null) { EObj o = new EObj(); o.head = e; o.kids = kids(e, src); out.add(o); }
+        } catch (IOException ignored) {}
+        return out;
+    }
+
+    static DxfParser openForEdit(InputStream raw, Progress p, Drawing[] base) throws IOException {
+        DxfParser dp = new DxfParser();
+        dp.keep = true;
+        dp.progress = p;
+        base[0] = dp.run(raw);
+        return dp;
+    }
+
+    double ox() { return ox; }
+    double oy() { return oy; }
+    String version() { return version; }
 
     /** Reads an entity whose "0/TYPE" group has just been consumed. */
     private Ent readEnt(String type) throws IOException {
@@ -158,7 +245,7 @@ public final class DxfParser {
         e.type = type;
         while (nextGroup()) {
             if (code == 0) { pushed = true; break; }
-            e.add(code, (code == 1 || code == 3) ? value : value.trim());
+            e.add(code, (code == 1 || code == 3 || code == 304) ? value : value.trim());
         }
         return e;
     }
@@ -169,17 +256,20 @@ public final class DxfParser {
     private final List<Integer> layerColors = new ArrayList<>();
     private final List<Boolean> layerVis = new ArrayList<>();
 
-    private static final class Block {
+    static final class Block {
+        String name, handle, begin, end; // handles of the record, BLOCK and ENDBLK (new blocks only)
+        boolean added;
         double bx, by;
+        double gx, gy; // geo is stored relative to this point, so far-away content keeps its precision
         List<Ent> ents = new ArrayList<>();
         Geo geo;
         boolean building;
     }
-    private final Map<String, Block> blocks = new HashMap<>();
+    final Map<String, Block> blocks = new HashMap<>();
     /** Text style name (upper case) -> font file; style handle -> style name; block record handle -> name. */
-    private final Map<String, String> styleFont = new HashMap<>();
-    private final Map<String, String> styleByHandle = new HashMap<>();
-    private final Map<String, String> blockByHandle = new HashMap<>();
+    final Map<String, String> styleFont = new HashMap<>();
+    final Map<String, String> styleByHandle = new HashMap<>();
+    final Map<String, String> blockByHandle = new HashMap<>();
     private double dimAsz = 0.18, dimScale = 1;
     private int units;
     /** Chord tolerance for curves, from the drawing size in the header (0 = unknown). */
@@ -202,6 +292,7 @@ public final class DxfParser {
         layerNames.add(name);
         layerColors.add(Aci.FG);
         layerVis.add(true);
+        layerLocked.add(false);
         return idx;
     }
 
@@ -219,6 +310,8 @@ public final class DxfParser {
         layer("0");
         Geo top = new Geo();
         top.track = true;
+        top.owners = keep;
+        charset = cs;
         while (nextGroup()) {
             if (code == 0 && "SECTION".equals(value.trim())) {
                 if (!nextGroup()) break;
@@ -234,7 +327,7 @@ public final class DxfParser {
                 break;
             }
         }
-        blocks.clear(); // raw block data and block geometry caches are no longer needed
+        if (!keep) blocks.clear(); // raw block data and block geometry caches are no longer needed
         int n = layerNames.size();
         int[] colors = new int[n];
         boolean[] vis = new boolean[n];
@@ -333,6 +426,10 @@ public final class DxfParser {
                 layerColors.set(idx, col);
                 boolean frozen = (e.i(70, 0) & 1) != 0;
                 layerVis.set(idx, aci >= 0 && !frozen);
+                layerLocked.set(idx, (e.i(70, 0) & 4) != 0);
+            } else if ("TABLE".equals(t)) {
+                Ent e = readEnt(t);
+                if (e.s(2, null) != null) tableHandle.put(e.s(2, "").toUpperCase(), e.s(5, ""));
             } else if ("STYLE".equals(t)) {
                 Ent e = readEnt(t);
                 String name = e.s(2, null);
@@ -344,6 +441,7 @@ public final class DxfParser {
                 Ent e = readEnt(t);
                 String name = e.s(2, null), h = e.s(5, null);
                 if (name != null && h != null) blockByHandle.put(h.toUpperCase(), name);
+                if (h != null && "*MODEL_SPACE".equalsIgnoreCase(name)) modelSpace = h;
             }
         }
     }
@@ -358,6 +456,7 @@ public final class DxfParser {
                 Ent b = readEnt(t);
                 String name = b.s(2, b.s(3, ""));
                 cur = new Block();
+                cur.name = name;
                 cur.bx = b.d(10, 0); cur.by = b.d(20, 0);
                 if ((b.i(70, 0) & 4) == 0) blocks.put(name.toUpperCase(), cur); // skip xrefs
             } else if ("ENDBLK".equals(t)) {
@@ -365,7 +464,11 @@ public final class DxfParser {
                 cur = null;
             } else {
                 Ent e = readEnt(t);
-                if (cur != null) { e.compact(); cur.ents.add(e); }
+                if (cur != null) {
+                    e.compact();
+                    cur.ents.add(e);
+                    if (keep) layer(e.s(8, "0")); // register every layer up front: the layer list is fixed after opening
+                }
             }
         }
     }
@@ -390,6 +493,23 @@ public final class DxfParser {
             if (!originSet) {
                 double x = e.d(10, Double.NaN), y = e.d(20, Double.NaN);
                 if (!Double.isNaN(x) && !Double.isNaN(y)) { ox = x; oy = y; originSet = true; }
+            }
+            if (keep) {
+                EObj o = new EObj();
+                o.id = objs.size();
+                o.order = o.id;
+                o.alive = true;
+                o.head = e;
+                o.kids = kids(e, src);
+                e.compact();
+                o.paper = e.i(67, 0) == 1;
+                objs.add(o);
+                layer(e.s(8, "0"));
+                if (o.paper) continue;
+                emitObj(o, top);
+                if (top.bx1 >= top.bx0) objBoxes.add(new float[]{o.x0, o.y0, o.x1, o.y1});
+                if (++entityCount % 20000 == 0 && progress != null) progress.onProgress("Reading… " + entityCount + " objects");
+                continue;
             }
             if (e.i(67, 0) == 1) { skipFollowers(e, src); continue; } // paper space
             int nt = top.texts.size(), nf = top.fills.size();
@@ -419,6 +539,15 @@ public final class DxfParser {
         }
     }
 
+    /** Draws a block's content at m. Returns false if there is no such block. */
+    private boolean draw(String name, Geo out, Mat m, int lay, int col, int depth) {
+        Geo g = blockGeo(name, depth);
+        if (g == null) return false;
+        Block b = blocks.get(name.toUpperCase());
+        out.instance(g, b.gx == 0 && b.gy == 0 ? m : m.mul(Mat.translate(b.gx, b.gy)), lay, col);
+        return true;
+    }
+
     private Geo blockGeo(String name, int depth) {
         Block b = blocks.get(name.toUpperCase());
         if (b == null || b.building || depth > 20) return null;
@@ -435,7 +564,14 @@ public final class DxfParser {
                 }
                 public void pushBack(Ent e) { back = e; }
             };
-            Mat base = Mat.translate(-b.bx, -b.by);
+            for (Ent e : list) {
+                double x = e.d(10, Double.NaN), y = e.d(20, Double.NaN);
+                if (Double.isNaN(x) || Double.isNaN(y)) continue;
+                x = (e.d(230, 1) < 0 ? -x : x) - b.bx; y -= b.by;
+                if (Math.abs(x) + Math.abs(y) > 1000) { b.gx = x; b.gy = y; }
+                break;
+            }
+            Mat base = Mat.translate(-b.bx - b.gx, -b.by - b.gy);
             try {
                 Ent e;
                 while ((e = src.next()) != null) emit(e, src, g, base, depth + 1);
@@ -486,8 +622,7 @@ public final class DxfParser {
             case "MTEXT": mtext(e, out, m, lay, col); break;
             case "INSERT": insert(e, src, out, m, depth, lay, col); break;
             case "DIMENSION": {
-                Geo g = blockGeo(e.s(2, ""), depth);
-                if (g != null) out.instance(g, m, lay, col);
+                draw(e.s(2, ""), out, m, lay, col, depth);
                 break;
             }
             case "LEADER": {
@@ -683,11 +818,7 @@ public final class DxfParser {
         if (block != null && !block.isEmpty()) {
             String b = block.toUpperCase();
             if (b.equals("_NONE")) return;
-            Geo g = blockGeo(block, depth);
-            if (g != null) {
-                out.instance(g, m.mul(Mat.translate(tip[0], tip[1])).mul(Mat.rotate(ang)).mul(Mat.scale(size, size)), lay, col);
-                return;
-            }
+            if (draw(block, out, m.mul(Mat.translate(tip[0], tip[1])).mul(Mat.rotate(ang)).mul(Mat.scale(size, size)), lay, col, depth)) return;
         }
         Mat t = m.mul(Mat.translate(tip[0], tip[1])).mul(Mat.rotate(ang)).mul(Mat.scale(size, size));
         Geo.Fill f = new Geo.Fill();
@@ -754,9 +885,8 @@ public final class DxfParser {
         }
         if (ml.hasBlock && ml.ctxBlock != null) {
             String bn = blockByHandle.get(ml.ctxBlock.toUpperCase());
-            Geo g = bn == null ? null : blockGeo(bn, depth);
-            if (g != null)
-                out.instance(g, m.mul(Mat.translate(ml.bx, ml.by)).mul(Mat.rotate(ml.brot)).mul(Mat.scale(ml.bsx, ml.bsy)), lay, col);
+            if (bn != null)
+                draw(bn, out, m.mul(Mat.translate(ml.bx, ml.by)).mul(Mat.rotate(ml.brot)).mul(Mat.scale(ml.bsx, ml.bsy)), lay, col, depth);
         }
     }
 
@@ -979,14 +1109,15 @@ public final class DxfParser {
         t.rot = Math.toRadians(e.d(50, 0));
         t.widthFactor = e.d(41, 1);
         if (t.widthFactor <= 0) t.widthFactor = 1;
+        t.rtl = arabic;
+        if (arabic && t.hAlign == 0) t.hAlign = 2; // right-to-left SHX font: the start point is the right end
         place(t, m, x, y);
         t.lines = new String[]{s};
         t.layer = lay; t.color = col;
-        t.rtl = arabic; // right-to-left SHX font: the start point is the right end of the text
         out.texts.add(t);
     }
 
-    private boolean arabicStyle(String style) {
+    boolean arabicStyle(String style) {
         String f = styleFont.get(style == null ? "STANDARD" : style.toUpperCase());
         return ArabicShx.isMappedFont(f);
     }
@@ -1013,10 +1144,8 @@ public final class DxfParser {
     }
 
     private static void place(Geo.Text t, Mat m, double x, double y) {
-        t.x = m.x(x, y); t.y = m.y(x, y);
-        t.h *= m.uniformScale();
-        t.rot += m.rotation();
-        if (m.det() < 0) t.rot = Math.PI - t.rot; // keep mirrored text readable
+        t.x = x; t.y = y;
+        t.transform(m);
     }
 
     /** Strips MTEXT formatting codes and decodes %% and \U+ escapes (no Arabic SHX mapping). */
@@ -1110,7 +1239,7 @@ public final class DxfParser {
             Mat base = mm.mul(Mat.translate(ix, iy)).mul(Mat.rotate(rot));
             for (int r = 0; r < rows; r++) for (int c = 0; c < cols; c++) {
                 Mat t = base.mul(Mat.translate(c * cdx, r * rdy)).mul(Mat.scale(sx, sy));
-                out.instance(g, t, lay, col);
+                draw(e.s(2, ""), out, t, lay, col, depth);
             }
         }
         if (e.i(66, 0) == 1) { // following ATTRIBs (already in parent coordinates)

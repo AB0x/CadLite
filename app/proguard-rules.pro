@@ -1,5 +1,1 @@
-# Keep the JS bridge used by the DWG converter
--keepclassmembers class com.cadlite.viewer.DwgConverter$Bridge {
-    @android.webkit.JavascriptInterface <methods>;
-}
--keepattributes JavascriptInterface
+# Rules for the DWG converter are in shared/consumer-rules.pro

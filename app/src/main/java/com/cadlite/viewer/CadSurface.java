@@ -13,10 +13,6 @@ import android.widget.FrameLayout;
 
 import com.cadlite.viewer.core.Drawing;
 
-import javax.microedition.khronos.egl.EGL10;
-import javax.microedition.khronos.egl.EGLConfig;
-import javax.microedition.khronos.egl.EGLDisplay;
-
 /** GPU-accelerated viewer: OpenGL ES layer for geometry + a light text layer on top. */
 final class CadSurface extends FrameLayout implements CadDisplay {
 
@@ -55,7 +51,7 @@ final class CadSurface extends FrameLayout implements CadDisplay {
         renderer = new GlRenderer(vp);
         gl = new GLSurfaceView(c);
         gl.setEGLContextClientVersion(2);
-        gl.setEGLConfigChooser(new ConfigChooser(msaa));
+        gl.setEGLConfigChooser(new GlConfig(msaa));
         gl.setPreserveEGLContextOnPause(true);
         gl.setRenderer(renderer);
         gl.setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
@@ -305,34 +301,6 @@ final class CadSurface extends FrameLayout implements CadDisplay {
             else c.drawCircle(x, y, r, mp);
             mp.setStyle(Paint.Style.FILL);
             c.drawCircle(x, y, 2 * density, mp);
-        }
-    }
-
-    // ------------------------------------------------------------------ EGL config
-    /** Prefers 4x MSAA (smooth lines) with a stencil buffer; falls back gracefully. */
-    private static final class ConfigChooser implements GLSurfaceView.EGLConfigChooser {
-        private static final int EGL_OPENGL_ES2_BIT = 4;
-        private final boolean msaa;
-
-        ConfigChooser(boolean msaa) { this.msaa = msaa; }
-
-        @Override public EGLConfig chooseConfig(EGL10 egl, EGLDisplay display) {
-            int[][] attempts = {
-                    {EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8,
-                            EGL10.EGL_STENCIL_SIZE, 8, EGL10.EGL_SAMPLE_BUFFERS, 1, EGL10.EGL_SAMPLES, 4,
-                            EGL10.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL10.EGL_NONE},
-                    {EGL10.EGL_RED_SIZE, 8, EGL10.EGL_GREEN_SIZE, 8, EGL10.EGL_BLUE_SIZE, 8,
-                            EGL10.EGL_STENCIL_SIZE, 8, EGL10.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL10.EGL_NONE},
-                    {EGL10.EGL_STENCIL_SIZE, 1, EGL10.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL10.EGL_NONE},
-                    {EGL10.EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT, EGL10.EGL_NONE},
-            };
-            for (int i = msaa ? 0 : 1; i < attempts.length; i++) {
-                int[] attr = attempts[i];
-                int[] num = new int[1];
-                EGLConfig[] cfgs = new EGLConfig[1];
-                if (egl.eglChooseConfig(display, attr, cfgs, 1, num) && num[0] > 0) return cfgs[0];
-            }
-            throw new IllegalStateException("No OpenGL ES 2 configuration available");
         }
     }
 }

@@ -16,8 +16,15 @@ public final class Geo {
         public float[] a = new float[64];
         public int n;
         Geo owner;
+        /** Object id per segment (only when the Geo tracks objects, i.e. for editing). */
+        int[] own;
         void add4(float x1, float y1, float x2, float y2) {
             if (owner != null && owner.track) owner.box(x1, y1, x2, y2);
+            if (own != null) {
+                int k = n >> 2;
+                if (k == own.length) own = java.util.Arrays.copyOf(own, k + (k >> 1) + 8);
+                own[k] = owner.curOwner;
+            }
             if (n + 4 > a.length) {
                 float[] b = new float[Math.max(a.length + (a.length >> 1), n + 4)];
                 System.arraycopy(a, 0, b, 0, n);
@@ -36,8 +43,9 @@ public final class Geo {
         public int vAlign;
         public boolean multi; // MTEXT: vAlign refers to whole text block
         public int maxLen;    // longest line length (set when the drawing is finalized)
-        public boolean rtl;   // right-to-left SHX font: a left-aligned anchor is the right end
+        public boolean rtl;   // right-to-left SHX font (hAlign is already resolved to the right end)
         public int layer, color;
+        public int owner;     // object id (editing)
 
         Text copy() {
             Text t = new Text();
@@ -45,12 +53,57 @@ public final class Geo {
             t.hAlign = hAlign; t.vAlign = vAlign; t.multi = multi; t.layer = layer; t.color = color; t.rtl = rtl;
             return t;
         }
+
+        /**
+         * Moves the text by m. Under a mirrored transform the text occupies the mirrored place but
+         * stays readable (never drawn backwards), by flipping its alignment instead.
+         */
+        void transform(Mat m) {
+            double nx = m.x(x, y), ny = m.y(x, y);
+            double dx = Math.cos(rot), dy = Math.sin(rot);
+            double ex = m.a * dx + m.c * dy, ey = m.b * dx + m.d * dy;
+            double r = Math.atan2(ey, ex);
+            if (m.det() < 0) {
+                if (readable(r + Math.PI)) { r += Math.PI; hAlign = 2 - hAlign; }
+                else vAlign = vAlign == 3 ? 1 : vAlign == 2 ? 2 : 3;
+            }
+            x = nx; y = ny; rot = r; h *= m.uniformScale();
+        }
+
+        /** True if text at this angle reads left-to-right or bottom-to-top. */
+        static boolean readable(double r) {
+            double c = Math.cos(r), s = Math.sin(r);
+            return c > 1e-6 || (Math.abs(c) <= 1e-6 && s > 0);
+        }
+
+        /** Estimated width of the widest line, in drawing units. */
+        double maxWidth() {
+            int m = 1;
+            for (String l : lines) m = Math.max(m, l.length());
+            return m * h * 0.72 * widthFactor;
+        }
+
+        /** Rough box corners (x0,y0,...x3,y3) in drawing units. */
+        public double[] corners() {
+            double w = maxWidth(), th = multi ? h * (1 + 1.656 * (lines.length - 1)) : h;
+            double l = hAlign == 1 ? -w / 2 : hAlign == 2 ? -w : 0;
+            double b = vAlign == 3 ? -th : vAlign == 2 ? -th / 2 : 0;
+            double cs = Math.cos(rot), sn = Math.sin(rot);
+            double[] q = {l, b, l + w, b, l + w, b + th, l, b + th}, o = new double[8];
+            for (int i = 0; i < 8; i += 2) { o[i] = x + q[i] * cs - q[i + 1] * sn; o[i + 1] = y + q[i] * sn + q[i + 1] * cs; }
+            return o;
+        }
     }
 
     public static final class Fill {
         public float[][] loops; // each loop: x0,y0,x1,y1,...
         public int layer, color;
+        public int owner;     // object id (editing)
     }
+
+    /** When set, segments remember which object they came from. */
+    boolean owners;
+    int curOwner = -1;
 
     public final Map<Long, FloatList> segs = new HashMap<>();
     public final List<Text> texts = new ArrayList<>();
@@ -63,7 +116,7 @@ public final class Geo {
     FloatList list(int layer, int color) {
         long k = key(layer, color);
         FloatList l = segs.get(k);
-        if (l == null) { l = new FloatList(); l.owner = this; segs.put(k, l); }
+        if (l == null) { l = new FloatList(); l.owner = this; if (owners) l.own = new int[16]; segs.put(k, l); }
         return l;
     }
 
@@ -81,11 +134,9 @@ public final class Geo {
                 d.add4((float) m.x(x1, y1), (float) m.y(x1, y1), (float) m.x(x2, y2), (float) m.y(x2, y2));
             }
         }
-        double sc = m.uniformScale(), rot = m.rotation();
         for (Text t : src.texts) {
             Text c = t.copy();
-            c.x = m.x(t.x, t.y); c.y = m.y(t.x, t.y);
-            c.h = t.h * sc; c.rot = t.rot + rot;
+            c.transform(m);
             if (c.layer == 0) c.layer = insLayer;
             if (c.color == Aci.BYBLOCK) c.color = insColor;
             texts.add(c);

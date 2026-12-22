@@ -7,21 +7,23 @@ import com.cadlite.viewer.core.Drawing;
 import com.cadlite.viewer.core.Geo;
 
 /** Draws drawing texts in screen space, skipping texts that are off screen or too small to read. */
-final class TextPainter {
+public final class TextPainter {
     /** True if, at this scale, at least one text of the drawing could be large enough to draw. */
-    static boolean anyReadable(Drawing d, float scale) {
+    public static boolean anyReadable(Drawing d, float scale) {
         return d != null && d.maxTextHeight * scale * 1.38 >= MIN_PX;
     }
 
     /** Below this on-screen size (px) a text is not drawn. */
-    static final float MIN_PX = 4f;
+    public static final float MIN_PX = 4f;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private int[] visible = new int[256];
     /** Number of texts drawn by the last call. */
-    int lastDrawn;
+    public int lastDrawn;
+    /** If not 0, every text is drawn in this colour (selection highlight). */
+    public int overrideColor;
 
-    TextPainter() {
+    public TextPainter() {
         paint.setSubpixelText(true);
     }
 
@@ -29,7 +31,7 @@ final class TextPainter {
      * Draws visible texts. If more than {@code budget} texts are readable on screen, nothing is
      * drawn and false is returned (used to keep panning smooth on text-dense views).
      */
-    boolean draw(Canvas c, Drawing d, float scale, float tx, float ty, boolean dark, int budget) {
+    public boolean draw(Canvas c, Drawing d, float scale, float tx, float ty, boolean dark, int budget) {
         lastDrawn = 0;
         if (d == null) return true;
         float w = c.getWidth(), h = c.getHeight();
@@ -53,9 +55,8 @@ final class TextPainter {
             float size = (float) (t.h * scale * 1.38);
             float sx = (float) (t.x * scale + tx), sy = (float) (-t.y * scale + ty);
             paint.setTextSize(Math.min(size, 4000));
-            paint.setColor(d.resolve(t.color, t.layer, dark));
-            paint.setTextAlign(t.hAlign == 1 ? Paint.Align.CENTER
-                    : (t.hAlign == 2 || (t.rtl && !t.multi)) ? Paint.Align.RIGHT : Paint.Align.LEFT);
+            paint.setColor(overrideColor != 0 ? overrideColor : d.resolve(t.color, t.layer, dark));
+            paint.setTextAlign(t.hAlign == 1 ? Paint.Align.CENTER : t.hAlign == 2 ? Paint.Align.RIGHT : Paint.Align.LEFT);
             float capH = size * 0.72f, lineStep = size * 1.2f;
             float first;
             if (t.multi) {

@@ -27,9 +27,9 @@ import java.util.Map;
  * invisible WebView. No network access: every request is served from app assets.
  * The WebView is only created when a DWG is opened, so DXF viewing stays lightweight.
  */
-final class DwgConverter {
+public final class DwgConverter {
 
-    interface Callback {
+    public interface Callback {
         void done(File dxf, String error);
         /** Progress text from the converter page (called on the main thread). */
         default void progress(String msg) {}
@@ -45,12 +45,12 @@ final class DwgConverter {
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     /** DWG -> DXF (used when opening a DWG and for "Save as DXF"). */
-    void convert(Context ctx, ViewGroup host, final File dwg, final File dxf, Callback callback) {
+    public void convert(Context ctx, ViewGroup host, final File dwg, final File dxf, Callback callback) {
         run(ctx, host, dwg, dxf, "dwg2dxf", callback);
     }
 
     /** DXF -> DWG in AutoCAD 2000 format (for "Save as DWG"). */
-    void toDwg(Context ctx, ViewGroup host, final File dxf, final File dwg, Callback callback) {
+    public void toDwg(Context ctx, ViewGroup host, final File dxf, final File dwg, Callback callback) {
         run(ctx, host, dxf, dwg, "dxf2dwg", callback);
     }
 
@@ -126,7 +126,7 @@ final class DwgConverter {
     }
 
     /** Debug/benchmark hook: kills the converter's renderer process to test crash handling. */
-    void crashRendererForTest() {
+    public void crashRendererForTest() {
         if (web != null) web.loadUrl("chrome://crash");
     }
 

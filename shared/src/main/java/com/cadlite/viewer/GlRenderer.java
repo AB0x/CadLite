@@ -22,9 +22,9 @@ import javax.microedition.khronos.opengles.GL10;
  * 4-float transform and issues one draw call per (layer, color) chunk. Pan/zoom cost is
  * therefore independent of how much the CPU had to tessellate.
  */
-final class GlRenderer implements GLSurfaceView.Renderer {
+public final class GlRenderer implements GLSurfaceView.Renderer {
 
-    interface FrameListener { void onFrame(long nanos); }
+    public interface FrameListener { void onFrame(long nanos); }
 
     private static final String VS =
             "attribute vec2 aPos;\n" +
@@ -46,6 +46,15 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             "varying vec2 vUv;\n" +
             "uniform sampler2D uTex;\n" +
             "void main(){ gl_FragColor = texture2D(uTex, vUv); }\n";
+
+    /** Like VS, with an extra 2D affine transform (live preview of move/rotate/mirror). */
+    private static final String HVS =
+            "attribute vec2 aPos;\n" +
+            "uniform vec4 uXf;\n" +
+            "uniform vec3 uR0;\n" +
+            "uniform vec3 uR1;\n" +
+            "void main(){ vec3 p = vec3(aPos, 1.0); vec2 q = vec2(dot(uR0, p), dot(uR1, p));\n" +
+            " gl_Position = vec4(q.x*uXf.x+uXf.z, q.y*uXf.y+uXf.w, 0.0, 1.0); }\n";
 
     private static final int CHUNK_TRI_FLOATS = 6 * 4096;
     /** Largest overview-cache texture side, in texels. */
@@ -71,17 +80,43 @@ final class GlRenderer implements GLSurfaceView.Renderer {
     private final Viewport vp;
     private volatile Drawing pending;
     private volatile boolean dark = true;
-    volatile FrameListener frameListener;
-    volatile long frames;
+    public volatile FrameListener frameListener;
+    public volatile long frames;
 
     private Drawing scene;
     private boolean uploaded;
     /** Set if the drawing was too large to upload completely. */
-    volatile boolean uploadFailed;
+    public volatile boolean uploadFailed;
     private int prog, aPos, uXf, uColor;
-    private final int[] vbo = new int[3]; // lines, triangles, stencil fans
-    private final List<Range> lines = new ArrayList<>(), tris = new ArrayList<>();
-    private final List<StencilFill> sfills = new ArrayList<>();
+    /** GPU copy of one Drawing. */
+    private static final class Scene {
+        Drawing d;
+        final int[] vbo = new int[3]; // lines, triangles, stencil fans
+        final List<Range> lines = new ArrayList<>(), tris = new ArrayList<>();
+        final List<StencilFill> sfills = new ArrayList<>();
+        boolean uploaded = true;
+        void clear() { lines.clear(); tris.clear(); sfills.clear(); }
+    }
+    private final Scene main = new Scene();
+    /** Editing: edited objects, and the highlighted selection. Always drawn on top of the main scene. */
+    private final Scene over = new Scene(), hi = new Scene();
+    private final Object lock = new Object();
+    private Drawing nextOver, nextHi;
+    private boolean overChanged, hiChanged;
+    private volatile int hiColor;
+    private volatile float[] hiXf;
+    private volatile boolean mainDirty;
+    private int hprog, hXf, hR0, hR1, hColor, colorLoc, forceColor;
+
+    /** Replaces the layer of edited objects (null = none). */
+    public void setOverlay(Drawing d) { synchronized (lock) { nextOver = d; overChanged = true; } contentVersion++; }
+    /** Replaces the highlighted objects, drawn in one colour (null = none), and resets the preview transform. */
+    public void setHighlight(Drawing d, int argb) { synchronized (lock) { nextHi = d; hiChanged = true; hiColor = argb; hiXf = null; } }
+    /** Live preview: draws the highlight transformed by {a,b,c,d,e,f} (null = in place). */
+    public void setHighlightTransform(float[] m) { hiXf = m; }
+    /** Objects were erased from the main drawing: refresh the changed parts of its buffers. */
+    public void refreshMain() { mainDirty = true; contentVersion++; }
+
     private int width = 1, height = 1;
     private final float[] st = new float[3];
 
@@ -95,38 +130,44 @@ final class GlRenderer implements GLSurfaceView.Renderer {
     private volatile int contentVersion;
     private FloatBuffer quad;
     /** True when the last frame used the overview cache (for diagnostics). */
-    volatile boolean lastFrameCached;
+    public volatile boolean lastFrameCached;
     /** Benchmark switch: never use the overview cache. */
-    volatile boolean cacheDisabled;
+    public volatile boolean cacheDisabled;
     /** True while the user is panning/zooming. */
-    volatile boolean interacting;
+    public volatile boolean interacting;
     /**
      * Set when full-geometry frames are too slow on this GPU while moving. Only then is the
      * overview cache used, and only during motion: a still view is always drawn from the real
      * geometry, so lines stay crisp.
      */
-    volatile boolean slowGpu;
+    public volatile boolean slowGpu;
     private long prevFrameStart;
     private boolean prevFrameGeometry;
     private float frameEma;
     private int frameSamples;
     private static final float SLOW_FRAME_MS = 28f;
 
-    GlRenderer(Viewport vp) { this.vp = vp; }
+    public GlRenderer(Viewport vp) { this.vp = vp; }
 
-    void setDrawing(Drawing d) {
+    public void setDrawing(Drawing d) {
         if (d == null) clearPending = true; else pending = d;
+        setOverlay(null); setHighlight(null, 0);
         slowGpu = false; frameSamples = 0; frameEma = 0;
     }
     private volatile boolean clearPending;
-    void setDark(boolean d) { dark = d; contentVersion++; }
+    public void setDark(boolean d) { dark = d; contentVersion++; }
     /** Layer visibility changed: the overview cache must be redrawn. */
-    void invalidateCache() { contentVersion++; }
+    public void invalidateCache() { contentVersion++; }
 
     // ------------------------------------------------------------------ lifecycle
     @Override
     public void onSurfaceCreated(GL10 unused, EGLConfig cfg) {
         prog = link(compile(GLES20.GL_VERTEX_SHADER, VS), compile(GLES20.GL_FRAGMENT_SHADER, FS));
+        hprog = link(compile(GLES20.GL_VERTEX_SHADER, HVS), compile(GLES20.GL_FRAGMENT_SHADER, FS));
+        hXf = GLES20.glGetUniformLocation(hprog, "uXf");
+        hR0 = GLES20.glGetUniformLocation(hprog, "uR0");
+        hR1 = GLES20.glGetUniformLocation(hprog, "uR1");
+        hColor = GLES20.glGetUniformLocation(hprog, "uColor");
         aPos = GLES20.glGetAttribLocation(prog, "aPos");
         uXf = GLES20.glGetUniformLocation(prog, "uXf");
         uColor = GLES20.glGetUniformLocation(prog, "uColor");
@@ -135,7 +176,7 @@ final class GlRenderer implements GLSurfaceView.Renderer {
         taUv = GLES20.glGetAttribLocation(tprog, "aUv");
         tuXf = GLES20.glGetUniformLocation(tprog, "uXf");
         tuTex = GLES20.glGetUniformLocation(tprog, "uTex");
-        GLES20.glGenBuffers(3, vbo, 0);
+        for (Scene q : new Scene[]{main, over, hi}) { GLES20.glGenBuffers(3, q.vbo, 0); q.uploaded = q.d == null; }
         GLES20.glDisable(GLES20.GL_DEPTH_TEST);
         GLES20.glDisable(GLES20.GL_DITHER);
         uploaded = false; // context is new: buffers must be re-uploaded
@@ -165,8 +206,9 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             // Drop the old drawing and its GPU buffers before a new one is loaded.
             clearPending = false;
             scene = null;
-            lines.clear(); tris.clear(); sfills.clear();
-            for (int b : vbo) {
+            main.clear();
+            main.d = null;
+            for (int b : main.vbo) {
                 GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, b);
                 GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, 4, null, GLES20.GL_STATIC_DRAW);
             }
@@ -175,9 +217,25 @@ final class GlRenderer implements GLSurfaceView.Renderer {
         }
         Drawing p = pending;
         if (p != null) { pending = null; scene = p; uploaded = false; }
+        synchronized (lock) {
+            if (overChanged) { over.d = nextOver; nextOver = null; over.uploaded = false; overChanged = false; }
+            if (hiChanged) { hi.d = nextHi; nextHi = null; hi.uploaded = false; hiChanged = false; }
+        }
+        if (mainDirty) {
+            mainDirty = false;
+            if (scene != null && uploaded) refresh();
+        }
+        for (Scene q : new Scene[]{over, hi}) {
+            if (q.uploaded) continue;
+            q.clear();
+            try { if (q.d != null) upload(q); } catch (OutOfMemoryError oom) { q.clear(); uploadFailed = true; }
+            q.uploaded = true;
+        }
         if (scene != null && !uploaded) {
             try {
-                upload(scene);
+                main.d = scene;
+                planMain(scene);
+                upload(main);
             } catch (OutOfMemoryError oom) {
                 // Not enough memory for the vertex buffers: keep the app alive with what was uploaded.
                 android.util.Log.w("CadLite", "GPU upload out of memory", oom);
@@ -205,7 +263,24 @@ final class GlRenderer implements GLSurfaceView.Renderer {
                 drawCacheQuad(sc, tx, ty);
                 GLES20.glUseProgram(prog);
             }
-            drawScene(d, dk, vx0, vy0, vx1, vy1, 1 / sc, useCache);
+            colorLoc = uColor;
+            drawScene(main, dk, vx0, vy0, vx1, vy1, 1 / sc, useCache);
+            if (over.d != null) drawScene(over, dk, vx0, vy0, vx1, vy1, 1 / sc, false);
+            if (hi.d != null) {
+                float[] m = hiXf;
+                GLES20.glUseProgram(hprog);
+                GLES20.glUniform4f(hXf, 2 * sc / width, 2 * sc / height, 2 * tx / width - 1, 1 - 2 * ty / height);
+                if (m == null) { GLES20.glUniform3f(hR0, 1, 0, 0); GLES20.glUniform3f(hR1, 0, 1, 0); }
+                else { GLES20.glUniform3f(hR0, m[0], m[2], m[4]); GLES20.glUniform3f(hR1, m[1], m[3], m[5]); }
+                colorLoc = hColor;
+                forceColor = hiColor;
+                GLES20.glLineWidth(3);
+                float big = Float.MAX_VALUE;
+                if (m == null) drawScene(hi, dk, vx0, vy0, vx1, vy1, 1 / sc, false);
+                else drawScene(hi, dk, -big, -big, big, big, 1 / sc, false);
+                GLES20.glLineWidth(1);
+                forceColor = 0;
+            }
             lastFrameCached = useCache;
             prevFrameGeometry = !useCache;
         }
@@ -215,22 +290,24 @@ final class GlRenderer implements GLSurfaceView.Renderer {
     }
 
     /** Draws fills then lines. With skipCached, only geometry outside the cache rectangle is drawn. */
-    private void drawScene(Drawing d, boolean dk, float vx0, float vy0, float vx1, float vy1, float px, boolean skipCached) {
+    private void drawScene(Scene q, boolean dk, float vx0, float vy0, float vx1, float vy1, float px, boolean skipCached) {
+        Drawing d = q.d;
+        if (d == null) return;
         boolean[] vis = d.layerVisible;
         GLES20.glEnableVertexAttribArray(aPos);
         // 1. convex fills (batched triangles)
-        bind(vbo[1]);
-        for (Range r : tris) {
+        bind(q.vbo[1]);
+        for (Range r : q.tris) {
             if ((skipCached && r.inCache) || !vis[r.layer] || out(r, vx0, vy0, vx1, vy1)) continue;
             color(d.resolve(r.color, r.layer, dk));
             GLES20.glDrawArrays(GLES20.GL_TRIANGLES, r.first, r.count);
         }
         // 2. other fills via stencil even-odd
-        if (!sfills.isEmpty()) {
-            bind(vbo[2]);
+        if (!q.sfills.isEmpty()) {
+            bind(q.vbo[2]);
             GLES20.glEnable(GLES20.GL_STENCIL_TEST);
             GLES20.glStencilMask(1);
-            for (StencilFill f : sfills) {
+            for (StencilFill f : q.sfills) {
                 if ((skipCached && f.inCache) || !vis[f.layer]) continue;
                 if (f.maxX < vx0 || f.minX > vx1 || f.maxY < vy0 || f.minY > vy1) continue;
                 if (f.maxX - f.minX < px && f.maxY - f.minY < px) continue; // sub-pixel
@@ -248,8 +325,8 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             GLES20.glDisable(GLES20.GL_STENCIL_TEST);
         }
         // 3. lines
-        bind(vbo[0]);
-        for (Range r : lines) {
+        bind(q.vbo[0]);
+        for (Range r : q.lines) {
             if ((skipCached && r.inCache) || !vis[r.layer] || out(r, vx0, vy0, vx1, vy1)) continue;
             color(d.resolve(r.color, r.layer, dk));
             GLES20.glDrawArrays(GLES20.GL_LINES, r.first, r.count);
@@ -307,7 +384,8 @@ final class GlRenderer implements GLSurfaceView.Renderer {
         GLES20.glUseProgram(prog);
         float sx = 2 / (cx1 - cx0), sy = 2 / (cy1 - cy0);
         GLES20.glUniform4f(uXf, sx, sy, -1 - cx0 * sx, -1 - cy0 * sy);
-        drawScene(d, dk, cx0, cy0, cx1, cy1, (cx1 - cx0) / texW, false);
+        colorLoc = uColor;
+        drawScene(main, dk, cx0, cy0, cx1, cy1, (cx1 - cx0) / texW, false);
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex[0]);
         GLES20.glGenerateMipmap(GLES20.GL_TEXTURE_2D);
@@ -397,12 +475,29 @@ final class GlRenderer implements GLSurfaceView.Renderer {
     }
 
     private void color(int argb) {
-        GLES20.glUniform4f(uColor, ((argb >> 16) & 255) / 255f, ((argb >> 8) & 255) / 255f, (argb & 255) / 255f, 1f);
+        if (forceColor != 0) argb = forceColor;
+        GLES20.glUniform4f(colorLoc, ((argb >> 16) & 255) / 255f, ((argb >> 8) & 255) / 255f, (argb & 255) / 255f, 1f);
     }
 
     // ------------------------------------------------------------------ upload
-    private void upload(Drawing d) {
-        lines.clear(); tris.clear(); sfills.clear();
+    /** Uploads erased (zero-length) segments and rebuilds the fills after objects left the main drawing. */
+    private void refresh() {
+        List<Drawing.Batch> bs = main.d.batches;
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, main.vbo[0]);
+        for (int i = 0; i < bs.size() && i < main.lines.size(); i++) {
+            Drawing.Batch b = bs.get(i);
+            if (!b.dirty) continue;
+            b.dirty = false;
+            FloatBuffer fb = direct(b.count);
+            fb.put(b.pts, b.off, b.count);
+            fb.position(0);
+            GLES20.glBufferSubData(GLES20.GL_ARRAY_BUFFER, main.lines.get(i).first * 8, b.count * 4, fb);
+        }
+        main.tris.clear(); main.sfills.clear();
+        uploadFills(main);
+    }
+
+    private void planMain(Drawing d) {
         cacheValid = false;
         if (!cacheTried || cacheOk) {
             // (re)plan the cache for this drawing; the texture is recreated at the new size
@@ -414,7 +509,11 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             cacheTried = cacheOk = false;
             planCache(d);
         }
+    }
 
+    private void upload(Scene q) {
+        q.clear();
+        Drawing d = q.d;
         // Lines: Drawing batches are already chunked by (layer, color) with bounding boxes.
         int total = 0;
         for (Drawing.Batch b : d.batches) total += b.count;
@@ -426,10 +525,16 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             r.minX = b.minX; r.minY = b.minY; r.maxX = b.maxX; r.maxY = b.maxY;
             fb.put(b.pts, b.off, b.count);
             r.inCache = inside(r.minX, r.minY, r.maxX, r.maxY);
-            lines.add(r);
+            q.lines.add(r);
+            b.dirty = false;
         }
-        put(vbo[0], fb);
+        put(q.vbo[0], fb);
+        uploadFills(q);
+    }
 
+    private void uploadFills(Scene q) {
+        Drawing d = q.d;
+        FloatBuffer fb;
         // Fills: convex single loops become triangles batched per color; the rest use the stencil.
         Map<Long, List<float[]>> convex = new HashMap<>();
         List<Geo.Fill> other = new ArrayList<>();
@@ -452,7 +557,7 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             for (float[] p : e.getValue()) {
                 if (r == null || (fb.position() / 2 - r.first) * 2 > CHUNK_TRI_FLOATS) {
                     r = newRange(layer, color, fb.position() / 2);
-                    tris.add(r);
+                    q.tris.add(r);
                 }
                 int n = p.length / 2;
                 for (int i = 1; i + 1 < n; i++) {
@@ -463,7 +568,7 @@ final class GlRenderer implements GLSurfaceView.Renderer {
                 r.inCache = inside(r.minX, r.minY, r.maxX, r.maxY);
             }
         }
-        put(vbo[1], fb);
+        put(q.vbo[1], fb);
 
         int sf = 0;
         for (Geo.Fill f : other) { for (float[] lp : f.loops) sf += lp.length; sf += 8; }
@@ -488,9 +593,9 @@ final class GlRenderer implements GLSurfaceView.Renderer {
             s.quadFirst = fb.position() / 2;
             fb.put(s.minX).put(s.minY).put(s.maxX).put(s.minY).put(s.maxX).put(s.maxY).put(s.minX).put(s.maxY);
             s.inCache = inside(s.minX, s.minY, s.maxX, s.maxY);
-            sfills.add(s);
+            q.sfills.add(s);
         }
-        put(vbo[2], fb);
+        put(q.vbo[2], fb);
     }
 
     private static Range newRange(int layer, int color, int first) {
@@ -549,6 +654,7 @@ final class GlRenderer implements GLSurfaceView.Renderer {
         int p = GLES20.glCreateProgram();
         GLES20.glAttachShader(p, vs);
         GLES20.glAttachShader(p, fs);
+        GLES20.glBindAttribLocation(p, 0, "aPos");
         GLES20.glLinkProgram(p);
         int[] ok = new int[1];
         GLES20.glGetProgramiv(p, GLES20.GL_LINK_STATUS, ok, 0);

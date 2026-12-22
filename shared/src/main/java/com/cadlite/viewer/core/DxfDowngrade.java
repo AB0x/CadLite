@@ -161,6 +161,19 @@ public final class DxfDowngrade {
         }
     }
 
+    /** Plain-entity equivalent of one MULTILEADER (used by Explode): flat groups, each entity starting with code 0. */
+    static List<String[]> plain(DxfParser.Ent e, Map<String, String> styleByHandle, Map<String, String> blockByHandle) {
+        Pass1 p = new Pass1();
+        p.styleByHandle.putAll(styleByHandle);
+        p.blockByHandle.putAll(blockByHandle);
+        finish(p, e, "MULTILEADER", null);
+        Found f = p.found.get(0);
+        f.owner = null;
+        Gen g = new Gen(1, f, p); // maxHandle stays 0: no handles are written
+        g.build();
+        return g.groups;
+    }
+
     // ------------------------------------------------------------------ generator
     private static final class Gen {
         long next;

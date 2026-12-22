@@ -3,7 +3,25 @@
 A small, fast viewer. Plain Java with the Android framework only (no libraries,
 no AndroidX). It needs no permissions and makes no network access.
 
-## Features
+## Two apps in this repository
+
+| App | What it does | Download |
+|---|---|---|
+| **CAD Lite** | Fast viewer, ruler, DXF ↔ DWG conversion | [CadLite.apk](https://github.com/AB0x/CadLite/releases/download/latest/CadLite.apk) |
+| **CadPro** | Viewer plus editing (see below) | [CadPro.apk](https://github.com/AB0x/CadLite/releases/download/cadpro/CadPro.apk) |
+
+They install side by side and share the drawing reader, renderer and DWG converter (`shared/`).
+
+### CadPro
+
+- Select and deselect by tapping, window selection (left to right = inside, right to left = touching), select all, select similar
+- Move, copy, rotate, mirror, erase, explode, make block, change colour and layer, undo and redo
+- Line, polyline, rectangle, circle, text; typed values (`dx,dy`, `length<angle`, `#x,y`, radius, angle)
+- Hold and drag for a precise crosshair with snap to end, middle, centre and intersection points; ortho mode
+- Edit text, multiline text, leaders and block attributes, in Arabic and English
+- Saves DXF or DWG (AutoCAD 2000 format); the opened file is never overwritten without asking
+
+## CAD Lite features
 - Opens **DXF** (ASCII, R12 → 2018+) and **DWG/DWT** (R13 → 2018+, via LibreDWG/WebAssembly, fully on-device).
   Large DWGs are streamed to the parser; if the phone runs out of memory converting one, the app shows a
   message instead of closing. DWG needs an up-to-date "Android System WebView" (version 85 or newer).
@@ -54,7 +72,7 @@ Run it yourself: push to the `perf` branch; `.github/workflows/bench.yml` genera
 ### Option A — GitHub (no setup)
 1. Create a GitHub repo and push this folder.
 2. Open **Actions → Build APK**. It runs on every push.
-3. Download the **CadLite-apk** artifact and install `app-release.apk` on your phone
+3. Download the **apks** artifact and install `app-release.apk` (CAD Lite) or `cadpro-release.apk` (CadPro) on your phone
    (allow "Install unknown apps").
 
 ### Option B — Android Studio
@@ -67,7 +85,7 @@ For Play Store use, add your own signing key.
 ## Licence note
 DWG support uses LibreDWG 0.15 (compiled to WebAssembly from `engine/`), which is GPL‑3.0. That is fine for
 personal or internal use. If you distribute the app, it must be GPL‑3.0 compatible. To ship
-without GPL, remove `app/src/main/assets/dwg/` and the app becomes DXF-only.
+without GPL, remove `shared/src/main/assets/dwg/` and the app becomes DXF-only.
 
 ## Project layout
 ```
@@ -82,6 +100,6 @@ app/src/main/java/com/cadlite/viewer/
   core/DxfParser.java   streaming DXF parser + tessellation
   core/Drawing.java     render-ready batches, extents, color resolve
   core/Geo.java, Mat.java, Aci.java
-app/src/main/assets/dwg/  index.html + engine.js/.wasm (built by .github/workflows/engine.yml)
+shared/src/main/assets/dwg/  index.html + engine.js/.wasm (built by .github/workflows/engine.yml)
 engine/                   cadlite_engine.c (DWG<->DXF wrapper), build.sh, test.mjs
 ```

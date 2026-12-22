@@ -14,14 +14,18 @@ public final class Drawing {
         public int off;     // first float of this batch in pts
         public int count;   // number of floats used
         public float minX, minY, maxX, maxY;
+        /** Object id per segment, parallel to pts (index = float offset / 4); null unless editing. */
+        public int[] own;
+        /** Set when segments were erased and the GPU copy must be refreshed. */
+        public volatile boolean dirty;
     }
 
     public final List<String> layerNames;
     public final int[] layerColor;
     public final boolean[] layerVisible;
     public final List<Batch> batches = new ArrayList<>();
-    public final List<Geo.Text> texts;
-    public final List<Geo.Fill> fills;
+    public volatile List<Geo.Text> texts;
+    public volatile List<Geo.Fill> fills;
     public float minX, minY, maxX, maxY; // zoom-extents box
     public long segmentCount;
     /** Largest text height, used to skip text drawing entirely when all texts are too small. */
@@ -90,6 +94,7 @@ public final class Drawing {
                 b.layer = (int) (k >>> 32);
                 b.color = (int) k;
                 b.pts = arr;
+                b.own = l.own;
                 b.off = off;
                 b.count = len;
                 float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
@@ -129,6 +134,32 @@ public final class Drawing {
         float[] b = new float[l.n];
         for (int i = 0; i < n; i++) System.arraycopy(a, (int) keys[i] * 4, b, i * 4, 4);
         l.a = b;
+        if (l.own != null) {
+            int[] o = new int[n];
+            for (int i = 0; i < n; i++) o[i] = l.own[(int) keys[i]];
+            l.own = o;
+        }
+    }
+
+    /** Erases the geometry of the given objects (editing). Changed batches are marked dirty. */
+    public void removeOwners(java.util.BitSet ids) {
+        for (Batch b : batches) {
+            if (b.own == null) continue;
+            for (int i = b.off, end = b.off + b.count; i < end; i += 4) {
+                int o = b.own[i >> 2];
+                if (o < 0 || !ids.get(o)) continue;
+                b.own[i >> 2] = -1;
+                b.pts[i] = b.pts[i + 2] = b.minX; // zero-length: draws nothing
+                b.pts[i + 1] = b.pts[i + 3] = b.minY;
+                b.dirty = true;
+            }
+        }
+        List<Geo.Text> nt = new ArrayList<>(texts.size());
+        for (Geo.Text t : texts) if (!ids.get(t.owner)) nt.add(t);
+        texts = nt;
+        List<Geo.Fill> nf = new ArrayList<>(fills.size());
+        for (Geo.Fill f : fills) if (!ids.get(f.owner)) nf.add(f);
+        fills = nf;
     }
 
     private static long morton(int x, int y) {

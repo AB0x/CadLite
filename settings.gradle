@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = 'CadLite'
-include ':app'
+include ':app', ':cadpro', ':shared'

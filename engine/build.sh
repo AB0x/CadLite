@@ -4,7 +4,7 @@
 set -euo pipefail
 LIBREDWG_VERSION=${LIBREDWG_VERSION:-0.15}
 HERE=$(cd "$(dirname "$0")" && pwd)
-OUT=${OUT:-$HERE/../app/src/main/assets/dwg}
+OUT=${OUT:-$HERE/../shared/src/main/assets/dwg}
 WORK=${WORK:-/tmp/cl-engine}
 mkdir -p "$WORK" "$OUT"
 cd "$WORK"

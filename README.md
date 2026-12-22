@@ -17,7 +17,7 @@ They install side by side and share the drawing reader, renderer and DWG convert
 - Select and deselect by tapping, window selection (left to right = inside, right to left = touching), select all, select similar
 - Move, copy, rotate, mirror, erase, explode, make block, change colour and layer, undo and redo
 - Line, polyline, rectangle, circle, text; typed values (`dx,dy`, `length<angle`, `#x,y`, radius, angle)
-- Hold and drag for a precise crosshair with snap to end, middle, centre and intersection points; ortho mode
+- Hold and drag for a precise crosshair with snap to end, middle, centre, quadrant and insertion points; ortho mode
 - Edit text, multiline text, leaders and block attributes, in Arabic and English
 - Saves DXF or DWG (AutoCAD 2000 format); the opened file is never overwritten without asking
 

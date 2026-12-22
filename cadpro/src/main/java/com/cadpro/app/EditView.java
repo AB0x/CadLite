@@ -79,6 +79,7 @@ final class EditView extends FrameLayout {
     EditView(Context c, Host host) {
         super(c);
         this.host = host;
+        density = c.getResources().getDisplayMetrics().density;
         renderer = new GlRenderer(vp);
         gl = new GLSurfaceView(c);
         gl.setEGLContextClientVersion(2);
@@ -89,7 +90,6 @@ final class EditView extends FrameLayout {
         addView(gl);
         top = new Overlay(c);
         addView(top);
-        density = c.getResources().getDisplayMetrics().density;
         slop = ViewConfiguration.get(c).getScaledTouchSlop();
         scaler = new ScaleGestureDetector(c, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override public boolean onScale(ScaleGestureDetector d) {

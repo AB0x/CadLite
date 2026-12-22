@@ -26,7 +26,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.cadlite.viewer.DwgConverter;
 import com.cadlite.viewer.core.Aci;
@@ -61,6 +60,9 @@ public class MainActivity extends Activity implements EditView.Host {
 
     FrameLayout root;
     EditView view;
+    /** Short messages, shown at the top of the drawing so they never cover the tools. */
+    private TextView toast;
+    private final Runnable hideToast = () -> toast.setVisibility(View.GONE);
     private TextView status, promptText, selInfo;
     private LinearLayout promptBar, promptButtons;
     private final List<View> selTools = new ArrayList<>();
@@ -77,6 +79,7 @@ public class MainActivity extends Activity implements EditView.Host {
     private Runnable afterSave;
     private DwgConverter converter;
     SelfTest test;
+    private boolean editOnOpen;
     AlertDialog lastDialog;
     /** Saving the safety copy in the background; whenIdle runs after it. */
     private boolean recovering;
@@ -97,6 +100,17 @@ public class MainActivity extends Activity implements EditView.Host {
         status.setBackgroundColor(0xCC000000);
         status.setPadding(px(20), px(12), px(20), px(12));
         canvas.addView(status, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        toast = new TextView(this);
+        toast.setTextColor(Color.WHITE);
+        GradientDrawable tb = new GradientDrawable();
+        tb.setColor(0xE637474F);
+        tb.setCornerRadius(px(18));
+        toast.setBackground(tb);
+        toast.setPadding(px(16), px(8), px(16), px(8));
+        toast.setVisibility(View.GONE);
+        FrameLayout.LayoutParams tl = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        tl.setMargins(px(12), px(10), px(12), 0);
+        canvas.addView(toast, tl);
         col.addView(canvas, new LinearLayout.LayoutParams(-1, 0, 1));
         buildPrompt(col);
         buildTools(col);
@@ -112,6 +126,9 @@ public class MainActivity extends Activity implements EditView.Host {
         if (debug && i != null && i.hasExtra("selftest")) {
             test = new SelfTest(this);
             load(Uri.fromFile(new File(getFilesDir(), i.getStringExtra("selftest"))));
+        } else if (debug && i != null && i.hasExtra("edit")) {
+            editOnOpen = true; // test of the safety copy: open, add a line, then the script leaves the app
+            load(Uri.fromFile(new File(getFilesDir(), i.getStringExtra("edit"))));
         } else {
             Uri u = i != null && Intent.ACTION_VIEW.equals(i.getAction()) && b == null ? i.getData() : null;
             if (recovery().exists()) askRecover(u); else if (u != null) load(u); else welcome();
@@ -184,7 +201,7 @@ public class MainActivity extends Activity implements EditView.Host {
         t.setTextColor(0xFFECEFF1);
         t.setTextSize(11);
         t.setSingleLine();
-        b.addView(t);
+        b.addView(t, new LinearLayout.LayoutParams(-2, -2));
         b.setContentDescription(label);
         b.setBackgroundResource(ripple());
         b.setOnClickListener(v -> { if (!busy && view.doc() != null) r.run(); });
@@ -287,7 +304,10 @@ public class MainActivity extends Activity implements EditView.Host {
 
     @Override public void message(String t) {
         if (test != null) test.log("MESSAGE " + t);
-        Toast.makeText(this, t, Toast.LENGTH_SHORT).show();
+        toast.setText(t);
+        toast.setVisibility(View.VISIBLE);
+        toast.removeCallbacks(hideToast);
+        toast.postDelayed(hideToast, 2500);
     }
 
     private void typeValue() {
@@ -724,6 +744,7 @@ public class MainActivity extends Activity implements EditView.Host {
             view.setDoc(d);
             showColor();
             if (test != null) test.start();
+            if (editOnOpen) { editOnOpen = false; d.addLine(d.base.minX, d.base.minY, d.base.maxX, d.base.maxY); view.edited(null); }
         });
     }
 

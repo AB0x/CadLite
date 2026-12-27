@@ -1,0 +1,71 @@
+--------- beginning of system
+12-27 17:17:16.086   524   556 I ActivityManager: Start proc 7579:com.cadlite.viewer/u0a193 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-27 17:17:16.188   524   544 W ActivityManager: setHasOverlayUi called on unknown pid: 7445
+12-27 17:17:16.315   524  1898 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7579
+12-27 17:17:17.014   524   537 D ActivityManager: sync unfroze 3935 com.google.android.rkpdapp for 6
+12-27 17:17:17.103   524   556 I ActivityManager: Start proc 7617:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 17:17:17.146   524  2276 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99003. pid: 7617
+--------- beginning of main
+12-27 17:17:17.180  7579  7623 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.cadlite.viewer/cache/WebView/Default/HTTP Cache/Code Cache/wasm: No such file or directory (2)
+12-27 17:17:17.180  7579  7623 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 17:17:17.180  7579  7623 E chromium: [ERROR:simple_file_enumerator.cc(21)] opendir /data/user/0/com.cadlite.viewer/cache/WebView/Default/HTTP Cache/Code Cache/js: No such file or directory (2)
+12-27 17:17:17.180  7579  7623 E chromium: [ERROR:simple_index_file.cc(614)] Could not reconstruct index from disk
+12-27 17:17:17.586  7579  7672 I CadLite : dwg: Loading converter…
+12-27 17:17:18.164  7579  7579 I CADBENCH: PROGRESS Loading converter…
+12-27 17:17:18.170  7579  7579 I CADBENCH: CRASHING_RENDERER
+12-27 17:17:18.244  7617  7646 E chromium: [ERROR:chrome_debug_urls.cc(209)] Intentionally crashing (with null pointer dereference) because user navigated to chrome://crash/
+12-27 17:17:19.170  7679  7679 E chromium: [1227/171719.170288:ERROR:ptrace_client.cc(363)] Broker Open: access denied
+12-27 17:17:19.244  7679  7679 E chromium: [1227/171719.244572:ERROR:socket.cc(182)] incorrect payload size 0
+--------- beginning of crash
+12-27 17:17:19.539  7617  7646 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-27 17:17:19.540  7617  7646 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-27 17:17:19.540  7617  7646 F DEBUG   : Revision: '0'
+12-27 17:17:19.540  7617  7646 F DEBUG   : ABI: 'x86_64'
+12-27 17:17:19.540  7617  7646 F DEBUG   : Timestamp: 2026-12-27 17:17:19.256922489+0000
+12-27 17:17:19.540  7617  7646 F DEBUG   : Process uptime: 3s
+12-27 17:17:19.541  7617  7646 F DEBUG   : Cmdline: com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-27 17:17:19.541  7617  7646 F DEBUG   : pid: 7617, tid: 7646, name: CrRendererMain  >>> com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 <<<
+12-27 17:17:19.541  7617  7646 F DEBUG   : uid: 99003
+12-27 17:17:19.541  7617  7646 F DEBUG   : signal 0 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr --------
+12-27 17:17:19.541  7617  7646 F DEBUG   : Cause: null pointer dereference
+12-27 17:17:19.541  7617  7646 F DEBUG   :     rax 0cb02541e68ad5cd  rbx 0000736d3f368788  rcx 0000000000000000  rdx 0000000000000000
+12-27 17:17:19.541  7617  7646 F DEBUG   :     r8  ffffffffffffffff  r9  00007ffe78edc0a0  r10 000000000001cab0  r11 0000000000000217
+12-27 17:17:19.541  7617  7646 F DEBUG   :     r12 0000736d3f368900  r13 0000000000000000  r14 0000736d3f368618  r15 0000736d3f368628
+12-27 17:17:19.541  7617  7646 F DEBUG   :     rdi 0000736cf6b51c30  rsi 0000000000000000
+12-27 17:17:19.541  7617  7646 F DEBUG   :     rbp 000000003f368901  rsp 0000736d3f368600  rip 0000736cf39868da
+12-27 17:17:19.541  7617  7646 F DEBUG   : 28 total frames
+12-27 17:17:19.541  7617  7646 F DEBUG   : backtrace:
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #00 pc 00000000043308da  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #01 pc 000000000432ee95  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #02 pc 00000000062b1184  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #03 pc 0000000002b6b8c3  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #04 pc 000000000284eebb  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #05 pc 000000000284e7f3  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #06 pc 000000000284ec3d  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #07 pc 000000000284a009  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #08 pc 00000000027d1f18  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #09 pc 000000000285ad31  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #10 pc 000000000285d0ca  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #11 pc 00000000050992ff  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #12 pc 000000000285ac3d  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #13 pc 000000000285a670  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.542  7617  7646 F DEBUG   :       #14 pc 000000000285a172  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #15 pc 0000000002866bca  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #16 pc 000000000288b623  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #17 pc 00000000028a3457  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #18 pc 0000000002880974  /data/app/~~uuExEH0Ssw_MPVG6nfRvaA==/com.google.android.trichromelibrary_567263637-ohGiBvcSHLQlsEINPEkIhA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x89b000) (Java_J_N_M1Y_1XVCN+123) (BuildId: 0808498ff97b3353fd7cdb68725c85232b4ce202)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #19 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #20 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #21 pc 000000000010fc2e  /data/app/~~4IKxoU31SUzAqFHRE7LGug==/com.google.android.webview-zUff8Orj4yqFYvwykc0KRw==/WebViewGoogle.apk
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #22 pc 0000000000175324  /system/framework/x86_64/boot.oat (java.lang.Thread.run+84) (BuildId: c78b6b6270062f2e659e76e5f8dac6d757f47ca6)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #23 pc 00000000003784c4  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #24 pc 00000000003c535c  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+204) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #25 pc 0000000000853176  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1510) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #26 pc 00000000000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 17:17:19.543  7617  7646 F DEBUG   :       #27 pc 0000000000062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-27 17:17:19.564   524  2277 I ActivityManager: Process com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 (pid 7617) has died: fg  BTOP
+12-27 17:17:19.564   524  2277 W ActivityManager: Scheduling restart of crashed service com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0 in 1000ms for connection
+12-27 17:17:19.570  7579  7579 E chromium: [ERROR:aw_browser_terminator.cc(156)] Renderer process (7617) crash detected (code 11).
+12-27 17:17:19.589  7579  7579 I CADBENCH: FAILED The DWG converter crashed on this file.
+12-27 17:17:19.634  7579  7623 E chromium: [ERROR:directory_reader_posix.cc(42)] opendir /data/user/0/com.cadlite.viewer/cache/WebView/Crashpad/attachments/6769e933-f882-4459-9027-613efa6edd94: No such file or directory (2)
+12-27 17:17:20.686   524   617 D ActivityManager: freezing 1524 android.process.acore

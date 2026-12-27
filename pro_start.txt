@@ -1,0 +1,2 @@
+17:16:30 adb shell exit 1
+APP_ALIVE

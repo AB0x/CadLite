@@ -1,0 +1,28 @@
+--------- beginning of system
+12-27 17:17:09.181   524   556 W ActivityManager: Slow operation: 146ms so far, now at startProcess: returned from zygote!
+12-27 17:17:09.181   524   556 W ActivityManager: Slow operation: 146ms so far, now at startProcess: done updating battery stats
+12-27 17:17:09.181   524   556 W ActivityManager: Slow operation: 146ms so far, now at startProcess: building log message
+12-27 17:17:09.181   524   556 I ActivityManager: Start proc 7445:com.cadlite.viewer/u0a193 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-27 17:17:09.181   524   556 W ActivityManager: Slow operation: 146ms so far, now at startProcess: starting to update pids map
+12-27 17:17:09.182   524   556 W ActivityManager: Slow operation: 146ms so far, now at startProcess: done updating pids map
+12-27 17:17:09.626   524  1898 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7445
+12-27 17:17:09.825   524  1898 D ActivityManager: sync unfroze 3133 com.google.android.webview:webview_service for 6
+12-27 17:17:09.844   524   556 I ActivityManager: Start proc 7482:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 17:17:09.875   524   537 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99002. pid: 7482
+--------- beginning of main
+12-27 17:17:10.920  7445  7536 I CadLite : dwg: Loading converter…
+12-27 17:17:11.212  7445  7445 I CADBENCH: PROGRESS Loading converter…
+12-27 17:17:11.425  7445  7536 I CadLite : dwg: Reading DWG…
+12-27 17:17:11.425  7445  7445 I CADBENCH: PROGRESS Reading DWG…
+12-27 17:17:12.024   524   617 D ActivityManager: freezing 2815 com.android.externalstorage
+12-27 17:17:12.282   524  1369 I ActivityManager: Killing 7482:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a193i2 (adj 0): isolated not needed
+12-27 17:17:12.668   524   617 D ActivityManager: freezing 2146 com.google.android.documentsui
+12-27 17:17:12.964  7445  7445 I CADBENCH: LOADED format=DWG AC1032 ms=3274 segments=109886 texts=15 fills=14
+12-27 17:17:13.664   524   617 D ActivityManager: freezing 1724 com.google.android.apps.youtube.music
+12-27 17:17:13.790   524   617 D ActivityManager: freezing 3432 com.google.android.tts
+12-27 17:17:14.178   524   617 D ActivityManager: freezing 2050 com.google.android.contacts
+12-27 17:17:14.397   524   617 D ActivityManager: freezing 5127 com.google.android.googlequicksearchbox
+12-27 17:17:14.416   524   617 D ActivityManager: freezing 7110 com.google.android.apps.docs
+12-27 17:17:14.707   524   617 D ActivityManager: freezing 1832 com.google.android.youtube
+12-27 17:17:14.721   524   617 D ActivityManager: freezing 4050 com.google.android.configupdater
+12-27 17:17:14.783   524   617 D ActivityManager: freezing 4135 com.google.android.gm

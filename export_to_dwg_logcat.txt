@@ -1,0 +1,34 @@
+--------- beginning of system
+12-27 17:17:22.770   524   556 W ActivityManager: Slow operation: 108ms so far, now at startProcess: returned from zygote!
+12-27 17:17:22.771   524   556 W ActivityManager: Slow operation: 111ms so far, now at startProcess: done updating battery stats
+12-27 17:17:22.771   524   556 W ActivityManager: Slow operation: 111ms so far, now at startProcess: building log message
+12-27 17:17:22.772   524   556 I ActivityManager: Start proc 7719:com.cadlite.viewer/u0a193 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-27 17:17:22.772   524   556 W ActivityManager: Slow operation: 111ms so far, now at startProcess: starting to update pids map
+12-27 17:17:22.772   524   556 W ActivityManager: Slow operation: 111ms so far, now at startProcess: done updating pids map
+12-27 17:17:22.839   524   544 W ActivityManager: setHasOverlayUi called on unknown pid: 7579
+12-27 17:17:23.202   524  2270 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7719
+--------- beginning of main
+12-27 17:17:25.900  7719  7719 I CADBENCH: LOADED format=DXF ms=2495 segments=710340 texts=3450 fills=2610
+12-27 17:17:27.053   524   617 D ActivityManager: freezing 3935 com.google.android.rkpdapp
+12-27 17:17:27.768   524   617 D ActivityManager: freezing 3016 com.google.android.gms.unstable
+12-27 17:17:28.175   524   617 D ActivityManager: freezing 3133 com.google.android.webview:webview_service
+12-27 17:17:28.509   524   556 I ActivityManager: Start proc 7774:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 17:17:28.515   524   537 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99004. pid: 7774
+12-27 17:17:28.549   524  2276 D ActivityManager: sync unfroze 3133 com.google.android.webview:webview_service for 6
+12-27 17:17:28.744  7719  7828 I CadLite : dwg: Loading converter…
+12-27 17:17:28.745  7719  7719 I CADBENCH: PROGRESS Loading converter…
+12-27 17:17:28.935  7719  7828 I CadLite : dwg: Reading DXF…
+12-27 17:17:28.935  7719  7719 I CADBENCH: PROGRESS Reading DXF…
+12-27 17:17:28.961  7719  7828 I CadLite : dwg: Writing DWG…
+12-27 17:17:28.981  7719  7719 I CADBENCH: PROGRESS Writing DWG…
+12-27 17:17:30.138  7719  7833 I CADBENCH: EXPORTED format=DWG bytes=520773 sig=AC1015 multileaders_replaced=90 ms=2736
+12-27 17:17:30.138   524  2276 I ActivityManager: Killing 7774:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a193i4 (adj 0): isolated not needed
+12-27 17:17:31.717   524   556 I ActivityManager: Start proc 7842:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0i5 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:1}
+12-27 17:17:31.816   524  2270 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99005. pid: 7842
+12-27 17:17:31.929  7719  7828 I CadLite : dwg: Loading converter…
+12-27 17:17:31.929  7719  7719 I CADBENCH: PROGRESS Loading converter…
+12-27 17:17:32.157  7719  7828 I CadLite : dwg: Reading DWG…
+12-27 17:17:32.158  7719  7719 I CADBENCH: PROGRESS Reading DWG…
+12-27 17:17:32.456   524   617 D ActivityManager: freezing 845 com.google.android.permissioncontroller
+12-27 17:17:32.901   524  2270 I ActivityManager: Killing 7842:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a193i5 (adj 0): isolated not needed
+12-27 17:17:33.677  7719  7719 I CADBENCH: LOADED format=DWG AC1015 ms=2027 segments=726060 texts=3450 fills=2610

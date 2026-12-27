@@ -1,0 +1,10 @@
+--------- beginning of system
+12-27 17:16:25.552   524   617 D ActivityManager: freezing 3935 com.google.android.rkpdapp
+12-27 17:16:25.567   524  2270 V ActivityManager: Got obituary of 6548:com.cadpro.app
+12-27 17:16:25.895   524   544 W ActivityManager: setHasOverlayUi called on unknown pid: 6548
+12-27 17:16:25.913   524   556 I ActivityManager: Start proc 6858:com.cadpro.app/u0a192 for next-top-activity {com.cadpro.app/com.cadpro.app.MainActivity}
+12-27 17:16:26.108   524   556 W ActivityManager: Slow operation: 217ms so far, now at startProcess: done updating pids map
+12-27 17:16:26.419   524  1924 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6858
+12-27 17:16:26.498   524   617 D ActivityManager: freezing 3016 com.google.android.gms.unstable
+12-27 17:16:29.028   524   617 D ActivityManager: freezing 5608 com.google.android.settings.intelligence
+12-27 17:16:29.029   524   617 D ActivityManager: freezing 2852 com.android.chrome

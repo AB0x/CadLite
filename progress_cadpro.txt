@@ -1,0 +1,73 @@
+17:13:58 start
+17:14:03 files pushed
+17:14:03 run pro_edit
+17:14:05 adb shell exit 1
+17:14:05 adb shell exit 1
+17:14:06 adb shell exit 1
+17:14:07 adb shell exit 1
+17:14:11 shot pro_edit SHOT_open
+17:14:22 shot pro_edit SHOT_polyline
+17:14:30 shot pro_edit SHOT_textdialog
+17:14:36 shot pro_edit SHOT_editdialog
+17:14:42 shot pro_edit SHOT_window
+17:14:47 shot pro_edit SHOT_copy
+17:14:52 shot pro_edit SHOT_rotate
+17:14:57 shot pro_edit SHOT_mirrordialog
+17:15:03 shot pro_edit SHOT_crosshair
+17:15:09 shot pro_edit SHOT_blockdialog
+17:15:13 shot pro_edit SHOT_similar
+17:15:18 shot pro_edit SHOT_beforeexit
+17:15:26 shot pro_edit SHOT_purgedialog
+17:15:33 shot pro_edit SHOT_edited
+17:15:40 shot pro_edit SHOT_dxf
+17:15:50 shot pro_edit SHOT_dwg
+17:15:55 done pro_edit: LOADED objects=59 SHOT_open ok   tap circle selected 1 ok   it is a circle: Circle ok   tap again selected 0 ok   type -3,0 ok   type 2<90 ok   type #500030,2700003 ok   line chain count 64 expected 6
+17:15:55 run pro_heavy
+17:15:56 adb shell exit 1
+17:15:57 adb shell exit 1
+17:15:57 adb shell exit 1
+17:15:58 adb shell exit 1
+17:15:59 adb shell exit 1
+17:15:59 adb shell exit 1
+17:16:00 adb shell exit 1
+17:16:01 adb shell exit 1
+17:16:01 adb shell exit 1
+17:16:04 shot pro_heavy SHOT_open
+17:16:10 shot pro_heavy SHOT_all
+17:16:21 shot pro_heavy SHOT_final
+17:16:25 done pro_heavy: LOADED objects=8490 SHOT_open select all 8490 objects ms=473 SHOT_all MESSAGE 8490 objects erased erase all ms=185 ok   all erased undo ms=378 ok   undo restores MESSAGE 120 similar objects selected s
+17:16:25 run pro_start
+17:16:26 adb shell exit 1
+17:16:27 adb shell exit 1
+17:16:28 adb shell exit 1
+17:16:28 adb shell exit 1
+17:16:29 adb shell exit 1
+17:16:29 adb shell exit 1
+17:16:30 adb shell exit 1
+17:16:30 adb shell exit 1
+17:16:33 done pro_start: 17:16:30 adb shell exit 1 APP_ALIVE 
+total 1836
+-rw-rw-rw- 1 u0_a192 u0_a192  113915 2026-12-27 17:14 edit.dxf
+-rw-rw-rw- 1 u0_a192 u0_a192  149218 2026-12-27 17:14 example_2018.dwg
+-rw-rw-rw- 1 u0_a192 u0_a192 1233014 2026-12-27 17:14 heavy.dxf
+-rw------- 1 u0_a192 u0_a192  139103 2026-12-27 17:16 recover.dxf
+-rwx------ 1 u0_a192 u0_a192   14661 2026-12-27 17:15 saved.dwg
+-rwx------ 1 u0_a192 u0_a192   73905 2026-12-27 17:15 saved.dxf
+-rw------- 1 u0_a192 u0_a192  113915 2026-12-27 17:16 source.dxf
+17:16:48 tapped Continue at 865 1278
+17:16:55 tapped Save at 903 143
+17:17:01 tapped Save at 920 2148
+/sdcard/Documents:
+total 0
+
+/sdcard/Download:
+total 140
+-rw-rw---- 1 u0_a170 media_rw 139103 2026-12-27 17:17 edit-edited.dxf
+total 1720
+-rw-rw-rw- 1 u0_a192 u0_a192  113915 2026-12-27 17:14 edit.dxf
+-rw-rw-rw- 1 u0_a192 u0_a192  149218 2026-12-27 17:14 example_2018.dwg
+-rw-rw-rw- 1 u0_a192 u0_a192 1233014 2026-12-27 17:14 heavy.dxf
+-rwx------ 1 u0_a192 u0_a192   14661 2026-12-27 17:15 saved.dwg
+-rwx------ 1 u0_a192 u0_a192   73905 2026-12-27 17:15 saved.dxf
+-rw------- 1 u0_a192 u0_a192  139103 2026-12-27 17:16 source.dxf
+17:17:07 all done

@@ -1,0 +1,41 @@
+--------- beginning of system
+12-27 17:15:55.865   524   556 W ActivityManager: Slow operation: 93ms so far, now at startProcess: returned from zygote!
+12-27 17:15:55.866   524   556 W ActivityManager: Slow operation: 94ms so far, now at startProcess: done updating battery stats
+12-27 17:15:55.866   524   556 W ActivityManager: Slow operation: 94ms so far, now at startProcess: building log message
+12-27 17:15:55.866   524   556 I ActivityManager: Start proc 6548:com.cadpro.app/u0a192 for next-top-activity {com.cadpro.app/com.cadpro.app.MainActivity}
+12-27 17:15:55.866   524   556 W ActivityManager: Slow operation: 94ms so far, now at startProcess: starting to update pids map
+12-27 17:15:55.870   524   556 W ActivityManager: Slow operation: 97ms so far, now at startProcess: done updating pids map
+12-27 17:15:56.088   524   909 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10192. pid: 6548
+12-27 17:15:56.282   524   617 D ActivityManager: freezing 2152 com.google.android.as.oss
+12-27 17:15:56.518   524   544 W ActivityManager: setHasOverlayUi called on unknown pid: 3480
+12-27 17:15:58.850   524   554 D ActivityManager: sync unfroze 4584 com.google.android.marvin.talkback for 3
+12-27 17:15:58.898   524   554 D ActivityManager: sync unfroze 4161 com.google.android.projection.gearhead:shared for 3
+12-27 17:15:58.949   524   554 D ActivityManager: sync unfroze 4050 com.google.android.configupdater for 3
+12-27 17:15:59.008   524   554 D ActivityManager: sync unfroze 2852 com.android.chrome for 10
+--------- beginning of main
+12-27 17:16:01.477  6548  6548 I CADPRO  : LOADED objects=8490
+12-27 17:16:02.983  6548  6548 I CADPRO  : SHOT_open
+12-27 17:16:05.419   524   617 D ActivityManager: freezing 3432 com.google.android.tts
+12-27 17:16:05.495   524   617 D ActivityManager: freezing 2097 android.process.media
+12-27 17:16:05.513   524   617 D ActivityManager: freezing 1724 com.google.android.apps.youtube.music
+12-27 17:16:07.262  6548  6548 I CADPRO  : select all 8490 objects ms=473
+12-27 17:16:08.764  6548  6548 I CADPRO  : SHOT_all
+12-27 17:16:08.853   524   617 D ActivityManager: freezing 5127 com.google.android.googlequicksearchbox
+12-27 17:16:08.877   524   617 D ActivityManager: freezing 4135 com.google.android.gm
+12-27 17:16:08.904   524   617 D ActivityManager: freezing 4584 com.google.android.marvin.talkback
+12-27 17:16:08.943   524   617 D ActivityManager: freezing 4161 com.google.android.projection.gearhead:shared
+12-27 17:16:09.206   524   617 D ActivityManager: freezing 4050 com.google.android.configupdater
+12-27 17:16:09.269   524   617 D ActivityManager: freezing 1832 com.google.android.youtube
+12-27 17:16:12.752  6548  6548 I CADPRO  : MESSAGE 8490 objects erased
+12-27 17:16:12.753  6548  6548 I CADPRO  : erase all ms=185
+12-27 17:16:12.761  6548  6548 I CADPRO  : ok   all erased
+12-27 17:16:14.641  6548  6548 I CADPRO  : undo ms=378
+12-27 17:16:14.646  6548  6548 I CADPRO  : ok   undo restores
+12-27 17:16:15.168   524   538 D ActivityManager: sync unfroze 3016 com.google.android.gms.unstable for 6
+12-27 17:16:15.429   524  2283 D ActivityManager: sync unfroze 3935 com.google.android.rkpdapp for 6
+12-27 17:16:16.375  6548  6548 I CADPRO  : MESSAGE 120 similar objects selected
+12-27 17:16:16.376  6548  6548 I CADPRO  : similar ms=203
+12-27 17:16:17.565  6548  6548 I CADPRO  : move one ms=664
+12-27 17:16:19.066  6548  6548 I CADPRO  : SHOT_final
+12-27 17:16:22.870  6548  6548 I CADPRO  : fails=0
+12-27 17:16:22.870  6548  6548 I CADPRO  : DONE

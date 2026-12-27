@@ -1,0 +1,24 @@
+--------- beginning of system
+12-27 17:17:37.031   524   544 W ActivityManager: setHasOverlayUi called on unknown pid: 7719
+12-27 17:17:37.192   524   556 I ActivityManager: Start proc 7901:com.cadlite.viewer/u0a193 for next-top-activity {com.cadlite.viewer/com.cadlite.viewer.MainActivity}
+12-27 17:17:37.226   524   556 W ActivityManager: Slow operation: 77ms so far, now at startProcess: starting to update pids map
+12-27 17:17:37.228   524   556 W ActivityManager: Slow operation: 78ms so far, now at startProcess: done updating pids map
+12-27 17:17:37.659   524  2269 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10193. pid: 7901
+12-27 17:17:37.937   524   556 I ActivityManager: Start proc 7934:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {com.cadlite.viewer/org.chromium.content.app.SandboxedProcessService0:0}
+12-27 17:17:37.948   524   604 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 99006. pid: 7934
+--------- beginning of main
+12-27 17:17:37.981  7901  7950 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-27 17:17:37.982  7901  7951 E chromium: [ERROR:simple_version_upgrade.cc(152)] Failed to write a new fake index.
+12-27 17:17:38.252  7901  7984 I CadLite : dwg: Loading converter…
+12-27 17:17:38.732  7901  7901 I CADBENCH: PROGRESS Loading converter…
+12-27 17:17:39.121  7901  7984 I CadLite : dwg: Reading DWG…
+12-27 17:17:39.191  7901  7901 I CADBENCH: PROGRESS Reading DWG…
+12-27 17:17:39.950   524   604 I ActivityManager: Killing 7934:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a193i6 (adj 0): isolated not needed
+12-27 17:17:40.352   524   617 D ActivityManager: freezing 1587 com.google.android.apps.wellbeing
+12-27 17:17:40.386   524   617 D ActivityManager: freezing 2097 android.process.media
+12-27 17:17:40.622  7901  7901 I CADBENCH: LOADED format=DWG AC1032 ms=2843 segments=109886 texts=15 fills=14
+12-27 17:17:41.873   524   554 D ActivityManager: sync unfroze 5920 com.google.android.gms.ui for 3
+12-27 17:17:42.127  7901  8011 I CADBENCH: EXPORTED format=DXF bytes=720653 sig=999
+12-27 17:17:42.127  7901  8011 I CADBENCH: L multileaders_replaced=0 ms=3
+12-27 17:17:42.991   524   617 D ActivityManager: freezing 4544 com.google.android.apps.messaging
+12-27 17:17:44.050  7901  7901 I CADBENCH: LOADED format=DXF ms=399 segments=109886 texts=15 fills=14

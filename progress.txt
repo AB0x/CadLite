@@ -1,0 +1,34 @@
+17:17:07 start
+17:17:08 files pushed
+17:17:08 run dwg_open
+17:17:09 adb shell exit 1
+17:17:10 adb shell exit 1
+17:17:11 adb shell exit 1
+17:17:15 done dwg_open: PROGRESS Loading converter… PROGRESS Reading DWG… LOADED format=DWG AC1032 ms=3274 segments=109886 texts=15 fills=14 APP_ALIVE 
+17:17:15 run dwg_crash
+17:17:17 adb shell exit 1
+17:17:17 adb shell exit 1
+17:17:18 adb shell exit 1
+17:17:22 done dwg_crash: PROGRESS Loading converter… CRASHING_RENDERER FAILED The DWG converter crashed on this file. APP_ALIVE 
+17:17:22 run export_to_dwg
+17:17:23 adb shell exit 1
+17:17:24 adb shell exit 1
+17:17:24 adb shell exit 1
+17:17:25 adb shell exit 1
+17:17:26 adb shell exit 1
+17:17:36 done export_to_dwg: LOADED format=DXF ms=2495 segments=710340 texts=3450 fills=2610 PROGRESS Loading converter… PROGRESS Reading DXF… PROGRESS Writing DWG… EXPORTED format=DWG bytes=520773 sig=AC1015 multileaders_replace
+17:17:36 run export_to_dxf
+17:17:37 adb shell exit 1
+17:17:38 adb shell exit 1
+17:17:47 done export_to_dxf: PROGRESS Loading converter… PROGRESS Reading DWG… LOADED format=DWG AC1032 ms=2843 segments=109886 texts=15 fills=14 EXPORTED format=DXF bytes=720653 sig=999 L multileaders_replaced=0 ms=3 LOADED for
+17:17:47 run features
+17:17:48 adb shell exit 1
+17:17:48 adb shell exit 1
+17:17:49 adb shell exit 1
+17:17:49 adb shell exit 1
+17:17:50 adb shell exit 1
+17:17:57 shot features SHOT_measure
+17:18:00 shot features SHOT_info
+17:18:03 shot features SHOT_about
+17:18:08 done features: LOADED format=DXF ms=2625 segments=710340 texts=3450 fills=2610 GESTURE double_tap zoom_ratio=2.500 (expect 2.500) GESTURE two_finger_tap zoom_ratio=0.400 (expect 0.400) RULER Distance: 69.807 m|ΔX 61
+17:18:08 all done

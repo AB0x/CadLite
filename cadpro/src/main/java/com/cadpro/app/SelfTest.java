@@ -192,6 +192,21 @@ final class SelfTest {
         step(100, () -> { int id = -1; for (int i : d.all()) if (d.describe(i).equals("Block \"SYM\"")) { id = i; break; } a.view.select(java.util.Collections.singletonList(id)); a.similar(); });
         step(50, () -> check("similar " + a.view.selection.size(), a.view.selection.size() > 3)); shot("similar");
         step(300, () -> a.erase()); step(100, () -> expected = d.count());
+        // Exit: out of a command and nothing selected, from the real button
+        step(100, () -> { a.view.select(d.all().subList(0, 2)); a.startMode(EditView.Mode.MOVE); a.view.point(new double[]{0, 0}); });
+        shot("beforeexit");
+        step(200, () -> { a.exitTool.performClick(); check("exit leaves the command", a.view.mode() == EditView.Mode.SELECT && a.view.pts.isEmpty()); check("exit deselects", a.view.selection.isEmpty()); });
+        count("exit changes nothing", 0);
+        step(100, () -> { a.startMode(EditView.Mode.POLYLINE); a.view.point(new double[]{cx, cy}); a.view.point(new double[]{cx + 1, cy}); a.exitTool.performClick(); check("exit ends polyline", a.view.mode() == EditView.Mode.SELECT); });
+        count("exit keeps polyline", 1);
+        step(100, () -> { a.undo(); expected--; });
+        // Purge from the real button
+        step(3000, () -> a.purgeTool.performClick());
+        shot("purgedialog");
+        step(300, () -> dialog(AlertDialog.BUTTON_POSITIVE));
+        step(100, () -> { int k = 0; for (int i = 0; i < d.layers().size(); i++) if (d.layerPurged(i)) k++; log("purged layers " + k); check("purge hides unused layers", k > 0); check("purge keeps objects", d.count() == expected); });
+        step(3000, () -> { a.lastDialog = null; a.purgeTool.performClick(); });
+        step(100, () -> check("second purge finds nothing", a.lastDialog == null));
         shot("edited");
         // undo everything, redo everything
         step(300, () -> { int k = 0; while (d.canUndo()) { a.undo(); k++; } check("undo all (" + k + ") count " + d.count(), d.count() == n0 && !d.dirty()); while (d.canRedo()) a.redo(); check("redo all", d.count() == expected && d.dirty()); });
@@ -211,6 +226,8 @@ final class SelfTest {
         for (int i : d.all()) for (EditDoc.TextRef r : d.texts(i)) if (r.value.contains("غرفة الكهرباء رقم 2")) t = r.value;
         check("reopened " + (dwg ? "DWG" : "DXF") + " count " + d.count() + " expected " + expected, dwg || d.count() == expected);
         check("Arabic text survived", !t.isEmpty());
+        log("layers " + d.layers());
+        check("purged layers are not in the file", !d.layers().contains("UNUSED1") && !d.layers().contains("UNUSED2") && d.layers().contains("L1"));
         steps.clear(); waits.clear();
         shot(dwg ? "dwg" : "dxf");
         if (!dwg) step(300, () -> { phase = 2; a.write(Uri.fromFile(new File(a.getFilesDir(), "saved.dwg")), true); });

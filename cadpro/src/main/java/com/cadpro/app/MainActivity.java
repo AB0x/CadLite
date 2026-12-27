@@ -54,7 +54,7 @@ public class MainActivity extends Activity implements EditView.Host {
 
     private static final int REQ_OPEN = 1, REQ_SAVE = 2;
     private static final int M_UNDO = 1, M_REDO = 2, M_SAVE = 3, M_SAVE_DXF = 4, M_SAVE_DWG = 5, M_OPEN = 6, M_NEW = 7, M_FIT = 8,
-            M_LAYERS = 9, M_ORTHO = 10, M_SNAP = 11, M_BG = 12, M_INFO = 13, M_ABOUT = 14, M_ALL = 15;
+            M_LAYERS = 9, M_ORTHO = 10, M_SNAP = 11, M_BG = 12, M_INFO = 13, M_ABOUT = 14, M_ALL = 15, M_PURGE = 16;
     private static final String GITHUB = "https://github.com/AB0x/CadLite";
     private static final int BAR = 0xFF20262B, ACCENT = 0xFFFFB74D;
 
@@ -68,6 +68,7 @@ public class MainActivity extends Activity implements EditView.Host {
     private final List<View> selTools = new ArrayList<>();
     private final Map<EditView.Mode, View> modeButtons = new EnumMap<>(EditView.Mode.class);
     private View colorSwatch;
+    View exitTool, purgeTool;
     private float dp;
     private boolean busy;
 
@@ -175,7 +176,8 @@ public class MainActivity extends Activity implements EditView.Host {
         promptButtons.addView(b, new LinearLayout.LayoutParams(-2, px(44)));
     }
 
-    private LinearLayout row(LinearLayout col) {
+    /** A scrolling row of tools; those added to pinned stay in place at its start. */
+    private LinearLayout row(LinearLayout col, LinearLayout pinned) {
         HorizontalScrollView s = new HorizontalScrollView(this);
         s.setHorizontalScrollBarEnabled(false);
         s.setBackgroundColor(BAR);
@@ -183,7 +185,14 @@ public class MainActivity extends Activity implements EditView.Host {
         LinearLayout l = new LinearLayout(this);
         l.setPadding(px(4), 0, px(4), 0);
         s.addView(l);
-        col.addView(s, new LinearLayout.LayoutParams(-1, -2));
+        if (pinned == null) col.addView(s, new LinearLayout.LayoutParams(-1, -2));
+        else {
+            LinearLayout h = new LinearLayout(this);
+            h.setBackgroundColor(BAR);
+            h.addView(pinned);
+            h.addView(s, new LinearLayout.LayoutParams(0, -2, 1));
+            col.addView(h, new LinearLayout.LayoutParams(-1, -2));
+        }
         return l;
     }
 
@@ -230,7 +239,10 @@ public class MainActivity extends Activity implements EditView.Host {
     }
 
     private void buildTools(LinearLayout col) {
-        LinearLayout a = row(col);
+        LinearLayout first = new LinearLayout(this);
+        first.setPadding(px(4), 0, 0, 0);
+        exitTool = tool(first, R.drawable.ic_exit, "Exit", this::exit);
+        LinearLayout a = row(col, first);
         modeTool(a, R.drawable.ic_move, "Move", EditView.Mode.MOVE);
         modeTool(a, R.drawable.ic_copy, "Copy", EditView.Mode.COPY);
         selTool(a, R.drawable.ic_erase, "Erase", this::erase);
@@ -239,9 +251,9 @@ public class MainActivity extends Activity implements EditView.Host {
         selTool(a, R.drawable.ic_similar, "Similar", this::similar);
         selTool(a, R.drawable.ic_explode, "Explode", this::explode);
         modeTool(a, R.drawable.ic_block, "Block", EditView.Mode.BLOCK);
-        selTool(a, R.drawable.ic_deselect, "Deselect", () -> view.select(new ArrayList<>()));
+        purgeTool = tool(a, R.drawable.ic_purge, "Purge", this::purge);
 
-        LinearLayout d = row(col);
+        LinearLayout d = row(col, null);
         modeTool(d, R.drawable.ic_window, "Window", EditView.Mode.WINDOW);
         modeTool(d, R.drawable.ic_line, "Line", EditView.Mode.LINE);
         modeTool(d, R.drawable.ic_polyline, "Polyline", EditView.Mode.POLYLINE);
@@ -431,6 +443,50 @@ public class MainActivity extends Activity implements EditView.Host {
     }
 
     // ------------------------------------------------------------------ commands
+    /** Leaves any command and clears the selection. A polyline being drawn keeps the points placed so far. */
+    void exit() {
+        if (view.mode() != EditView.Mode.SELECT) view.finish(false);
+        view.select(new ArrayList<>());
+    }
+
+    /** Looks for unused definitions, shows them and removes them after confirmation. */
+    void purge() {
+        exit();
+        busy(true);
+        status("Looking for unused items…");
+        EditDoc doc = view.doc();
+        new Thread(() -> {
+            try {
+                EditDoc.Purge u = doc.findUnused(new File(getCacheDir(), "purge"));
+                runOnUiThread(() -> { busy(false); status(null); askPurge(doc, u); });
+            } catch (Throwable t) { fail(oom(t, "Purge failed: ")); }
+        }, "purge").start();
+    }
+
+    private static void line(StringBuilder b, int n, String what) { if (n > 0) b.append(String.format(Locale.US, "%,d", n)).append("  ").append(what).append('\n'); }
+
+    private static String size(long n) { return n < 1048576 ? String.format(Locale.US, "%.0f KB", n / 1024.0) : String.format(Locale.US, "%.1f MB", n / 1048576.0); }
+
+    private void askPurge(EditDoc doc, EditDoc.Purge u) {
+        if (isFinishing() || view.doc() != doc) return;
+        if (u.none()) { message("Nothing to purge: everything is in use"); return; }
+        StringBuilder b = new StringBuilder();
+        line(b, u.blocks, "unused blocks");
+        line(b, u.layers, "unused layers");
+        line(b, u.lineTypes, "unused line types");
+        line(b, u.textStyles, "unused text styles");
+        line(b, u.dimStyles, "unused dimension styles");
+        line(b, u.appNames, "unused application names");
+        line(b, u.empty, "empty texts and zero-length lines");
+        b.append("\nSize as DXF: ").append(size(u.before)).append(" → ").append(size(u.after));
+        lastDialog = new AlertDialog.Builder(this).setTitle("Purge").setMessage(b)
+                .setPositiveButton("Purge", (d, w) -> {
+                    doc.purge(u);
+                    view.edited(new ArrayList<>());
+                    message("Purged. Save to get the lighter file.");
+                }).setNegativeButton("Cancel", null).show();
+    }
+
     void erase() {
         int n = view.selection.size();
         view.doc().erase(new ArrayList<>(view.selection));
@@ -518,7 +574,9 @@ public class MainActivity extends Activity implements EditView.Host {
     private Integer[] layerOrder() {
         List<String> n = view.doc().layers();
         Integer[] o = new Integer[n.size()];
-        for (int i = 0; i < o.length; i++) o[i] = i;
+        int k = 0;
+        for (int i = 0; i < o.length; i++) if (!view.doc().layerPurged(i)) o[k++] = i;
+        o = Arrays.copyOf(o, k);
         Arrays.sort(o, (a, b) -> n.get(a).compareToIgnoreCase(n.get(b)));
         return o;
     }
@@ -570,6 +628,7 @@ public class MainActivity extends Activity implements EditView.Host {
         m.add(0, M_FIT, 7, "Zoom to fit");
         m.add(0, M_ALL, 8, "Select all");
         m.add(0, M_LAYERS, 9, "Visible layers");
+        m.add(0, M_PURGE, 9, "Purge unused items…");
         m.add(0, M_SNAP, 10, "Object snap").setCheckable(true);
         m.add(0, M_ORTHO, 11, "Ortho (straight lines only)").setCheckable(true);
         m.add(0, M_BG, 12, "Light / dark background");
@@ -586,7 +645,7 @@ public class MainActivity extends Activity implements EditView.Host {
         enable(m.findItem(M_UNDO), has && d.canUndo());
         enable(m.findItem(M_REDO), has && d.canRedo());
         enable(m.findItem(M_SAVE), has && (d.dirty() || savedTo == null));
-        for (int i : new int[]{M_SAVE_DXF, M_SAVE_DWG, M_FIT, M_ALL, M_LAYERS, M_INFO}) m.findItem(i).setEnabled(has);
+        for (int i : new int[]{M_SAVE_DXF, M_SAVE_DWG, M_FIT, M_ALL, M_LAYERS, M_PURGE, M_INFO}) m.findItem(i).setEnabled(has);
         m.findItem(M_ORTHO).setChecked(view.ortho);
         m.findItem(M_SNAP).setChecked(view.snapOn);
         return super.onPrepareOptionsMenu(m);
@@ -605,6 +664,7 @@ public class MainActivity extends Activity implements EditView.Host {
             case M_FIT: view.fit(); return true;
             case M_ALL: view.select(view.doc().all()); return true;
             case M_LAYERS: showLayers(); return true;
+            case M_PURGE: purge(); return true;
             case M_ORTHO: view.ortho = !view.ortho; prefs().edit().putBoolean("ortho", view.ortho).apply(); invalidateOptionsMenu(); return true;
             case M_SNAP: view.snapOn = !view.snapOn; prefs().edit().putBoolean("snap", view.snapOn).apply(); invalidateOptionsMenu(); return true;
             case M_BG: view.setDark(!view.isDark()); prefs().edit().putBoolean("dark", view.isDark()).apply(); return true;
@@ -887,7 +947,7 @@ public class MainActivity extends Activity implements EditView.Host {
         String u = d.unitLabel();
         String s = "File: " + fileName + (fileSize >= 0 ? "\nSize: " + String.format(Locale.US, "%.1f MB", fileSize / 1048576.0) : "")
                 + "\nFormat: " + fileFormat + " (" + d.versionName() + ")\nUnits: " + (u.isEmpty() ? "unitless" : u)
-                + "\nObjects: " + String.format(Locale.US, "%,d", e.count()) + "\nLayers: " + d.layerNames.size()
+                + "\nObjects: " + String.format(Locale.US, "%,d", e.count()) + "\nLayers: " + layerOrder().length
                 + "\nUnsaved changes: " + (e.dirty() ? "yes" : "no");
         new AlertDialog.Builder(this).setTitle("File info").setMessage(s).setPositiveButton("OK", null).show();
     }
@@ -896,7 +956,7 @@ public class MainActivity extends Activity implements EditView.Host {
         String v = "";
         try { v = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) {}
         new AlertDialog.Builder(this).setTitle("CadPro " + v)
-                .setMessage("Edit DWG and DXF drawings on your phone.\n\n• Tap selects or deselects; hold and drag selects with a window\n• With a tool active, tap places a point; hold and drag places it exactly with a crosshair\n"
+                .setMessage("Edit DWG and DXF drawings on your phone.\n\n• Tap selects or deselects; hold and drag selects with a window\n• Exit leaves any command and clears the selection\n• With a tool active, tap places a point; hold and drag places it exactly with a crosshair\n"
                         + "• Pinch or double tap zooms in, a two-finger tap zooms out\n• DWG files are saved in AutoCAD 2000 format\n\nSource code: " + GITHUB + "\nDWG support uses LibreDWG (GPL-3.0).")
                 .setPositiveButton("OK", null)
                 .setNeutralButton("Open GitHub", (d, w) -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB))); } catch (Exception e) { message(GITHUB); } }).show();

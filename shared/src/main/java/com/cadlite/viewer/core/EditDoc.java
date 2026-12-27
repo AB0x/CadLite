@@ -43,7 +43,12 @@ public final class EditDoc {
     private long nextHandle;
     private int anon;
 
-    private static final class Op { int[] killed, born; Op(int[] k, int[] b) { killed = k; born = b; } }
+    private static final class Op {
+        int[] killed, born;
+        /** Set for a purge: the layers it removed (upper case). The purge itself is done when saving. */
+        Set<String> purged;
+        Op(int[] k, int[] b) { killed = k; born = b; }
+    }
     private final List<Op> undo = new ArrayList<>(), redo = new ArrayList<>();
     private Op saved;
 
@@ -488,6 +493,70 @@ public final class EditDoc {
         flip(o.killed, false); flip(o.born, true);
         undo.add(o);
         return true;
+    }
+
+    // ------------------------------------------------------------------ purge
+    /** What a purge would remove. Sizes are those of the drawing saved as DXF. */
+    public static final class Purge {
+        public int blocks, layers, lineTypes, textStyles, dimStyles, appNames, empty;
+        public long before, after;
+        private Set<String> layerNames;
+        private final List<EObj> dead = new ArrayList<>();
+        public boolean none() { return blocks + layers + lineTypes + textStyles + dimStyles + appNames + empty == 0; }
+    }
+
+    /** Finds unused definitions, zero-length lines and empty texts. Changes nothing; tmp is a scratch file. */
+    public Purge findUnused(File tmp) throws IOException {
+        Purge r = new Purge();
+        for (EObj o : p.objs) if (o.alive && !p.layerLocked.get(o.layer) && isEmpty(o)) r.dead.add(o);
+        r.empty = r.dead.size();
+        File all = new File(tmp.getPath() + ".all"), cut = new File(tmp.getPath() + ".cut");
+        try {
+            write(all, false, Collections.emptySet());
+            r.before = all.length();
+            int[] done = new int[6]; // already removed by an earlier purge of this drawing
+            if (purging()) { done = DxfPurge.run(all, cut, p.charset).removed; r.before = cut.length(); }
+            if (r.empty > 0) write(all, false, new HashSet<>(r.dead));
+            DxfPurge u = DxfPurge.run(all, cut, p.charset);
+            r.after = cut.length();
+            int[] n = u.removed;
+            r.blocks = n[DxfPurge.BLOCK] - done[DxfPurge.BLOCK]; r.layers = n[DxfPurge.LAYER] - done[DxfPurge.LAYER];
+            r.lineTypes = n[DxfPurge.LTYPE] - done[DxfPurge.LTYPE]; r.textStyles = n[DxfPurge.STYLE] - done[DxfPurge.STYLE];
+            r.dimStyles = n[DxfPurge.DIMSTYLE] - done[DxfPurge.DIMSTYLE]; r.appNames = n[DxfPurge.APPID] - done[DxfPurge.APPID];
+            r.layerNames = u.layers;
+        } finally { all.delete(); cut.delete(); }
+        return r;
+    }
+
+    private boolean isEmpty(EObj o) {
+        DxfParser.Ent e = o.head;
+        switch (o.type()) {
+            case "LINE": return e.d(39, 0) == 0 && e.d(10, 0) == e.d(11, 0) && e.d(20, 0) == e.d(21, 0) && e.d(30, 0) == e.d(31, 0);
+            case "TEXT": case "MTEXT": { List<TextRef> t = texts(o.id); return !t.isEmpty() && t.get(0).value.trim().isEmpty(); }
+            default: return false;
+        }
+    }
+
+    /** Applies a purge as one undoable step. */
+    public void purge(Purge u) {
+        int[] k = new int[u.dead.size()];
+        for (int i = 0; i < k.length; i++) k[i] = u.dead.get(i).id;
+        Op op = new Op(k, new int[0]);
+        op.purged = u.layerNames;
+        undo.add(op);
+        redo.clear();
+        flip(k, false);
+        if (u.layerNames.contains(curLayer.toUpperCase(Locale.ROOT))) curLayer = "0";
+        note = null;
+    }
+
+    private boolean purging() { for (Op o : undo) if (o.purged != null) return true; return false; }
+
+    /** The layer was purged: it is empty and will not be saved. */
+    public boolean layerPurged(int i) {
+        String n = base.layerNames.get(i).toUpperCase(Locale.ROOT);
+        for (Op o : undo) if (o.purged != null && o.purged.contains(n)) return true;
+        return false;
     }
 
     private void skipped(Map<String, Integer> m, String verb) {
@@ -1122,9 +1191,20 @@ public final class EditDoc {
      * With ascii, every non-ASCII character is written as a \\U+XXXX escape (for the DWG converter).
      */
     public void save(File out, boolean ascii) throws IOException {
+        if (!purging()) { write(out, ascii, Collections.emptySet()); return; }
+        File full = new File(out.getPath() + ".full"), part = new File(out.getPath() + ".part");
+        try {
+            write(full, ascii, Collections.emptySet());
+            DxfPurge.run(full, part, p.charset);
+        } finally { full.delete(); }
+        if (out.exists() && !out.delete()) throw new IOException("cannot replace " + out.getName());
+        if (!part.renameTo(out)) throw new IOException("cannot write " + out.getName());
+    }
+
+    private void write(File out, boolean ascii, Set<EObj> without) throws IOException {
         List<EObj> live = new ArrayList<>();
         Set<String> gone = new HashSet<>(), kept = new HashSet<>();
-        for (EObj o : p.objs) if (o.alive) { live.add(o); kept.add(o.head.s(5, "").toUpperCase(Locale.ROOT)); }
+        for (EObj o : p.objs) if (o.alive && !without.contains(o)) { live.add(o); kept.add(o.head.s(5, "").toUpperCase(Locale.ROOT)); }
         for (int i = 0; i < baseCount; i++) {
             EObj o = p.objs.get(i);
             String h = o.head.s(5, "").toUpperCase(Locale.ROOT);

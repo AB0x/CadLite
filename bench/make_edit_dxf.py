@@ -40,4 +40,7 @@ for i in range(3):
     ml=m.add_multileader_mtext('Standard'); ml.set_content('LD%d\\Ptwo'%i,char_height=.3); ml.add_leader_line(mleader.ConnectionSide.left,[Vec2(P(12+i*5,35))]); ml.build(insert=Vec2(P(14+i*5,36)))
 m.add_leader([P(27,35),P(28,36),P(29,36)]); m.add_point(P(30,36))
 m.add_3dface([P(31,35),P(32,35),P(32,36),P(31,36.5)])
+doc.layers.add('UNUSED1'); doc.layers.add('UNUSED2')
+u=doc.blocks.new('NOT_USED'); u.add_blockref('NOT_USED_INNER',(0,0),dxfattribs={'layer':'UNUSED2'})
+u=doc.blocks.new('NOT_USED_INNER'); [u.add_circle((i,0),1) for i in range(400)]
 doc.saveas(sys.argv[1])

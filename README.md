@@ -18,6 +18,8 @@ They install side by side and share the drawing reader, renderer and DWG convert
 - Move, copy, rotate, mirror, erase, explode, make block, change colour and layer, undo and redo
 - Line, polyline, rectangle, circle, text; typed values (`dx,dy`, `length<angle`, `#x,y`, radius, angle)
 - Hold and drag for a precise crosshair with snap to end, middle, centre, quadrant and insertion points; ortho mode
+- Exit button that leaves any command and clears the selection
+- Purge: removes unused blocks, layers, line types, text and dimension styles, application names, empty texts and zero-length lines (can be undone)
 - Edit text, multiline text, leaders and block attributes, in Arabic and English
 - Saves DXF or DWG (AutoCAD 2000 format); the opened file is never overwritten without asking
 

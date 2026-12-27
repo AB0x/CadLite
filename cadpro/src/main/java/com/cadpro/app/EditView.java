@@ -293,7 +293,12 @@ final class EditView extends FrameLayout {
         cursorKind = null;
         if (snapOn) {
             EditDoc.Snap s = doc.snap(w[0], w[1], 18 * density / scale());
-            if (s != null) { cursorKind = s.kind; return new double[]{s.x, s.y}; }
+            if (s != null) {
+                cursorKind = s.kind;
+                double[] q = {s.x, s.y};
+                for (double[] a : pts) if (same(a, q)) return a.clone(); // join exactly
+                return q;
+            }
         }
         if (ortho && !pts.isEmpty() && mode != Mode.RECT) {
             double[] l = pts.get(pts.size() - 1);
@@ -447,7 +452,11 @@ final class EditView extends FrameLayout {
         redraw();
     }
 
-    private static boolean same(double[] a, double[] b) { return a[0] == b[0] && a[1] == b[1]; }
+    /** Equal within the precision of snapped points, which come from the displayed geometry. */
+    private static boolean same(double[] a, double[] b) {
+        double tol = 1e-6 * Math.max(1, Math.max(Math.abs(a[0]), Math.abs(a[1])));
+        return Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol;
+    }
 
     private void circle(double r) {
         if (!(r > 0)) { host.message("The radius must be more than 0"); return; }

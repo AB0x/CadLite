@@ -124,11 +124,17 @@ final class SelfTest {
         tap(5 + 1.2, 1); sel("tap circle", 1);
         step(50, () -> check("it is a circle: " + d.describe(a.view.selection.iterator().next()), d.describe(a.view.selection.iterator().next()).equals("Circle")));
         tap(5 + 1.2, 1); sel("tap again", 0);
-        // draw
+        // draw; snap is off so that each point lands where it is tapped
+        step(50, () -> a.view.snapOn = false);
         mode(EditView.Mode.LINE);
         tap2(1, 1); tap2(4, 1); tap2(4, 3); type("-3,0"); type("2<90"); type("#" + (500000 + 30) + "," + (2700000 + 3));
         count("line chain", 5);
         step(100, () -> a.view.finish(false));
+        // with snap on, a second tap near the start point must not make a zero-length line
+        step(50, () -> a.view.snapOn = true);
+        mode(EditView.Mode.LINE); tap2(1, 1); tap2(1.2, 0.8);
+        step(50, () -> check("snap to start point", a.view.pts.size() == 1));
+        step(50, () -> { a.view.finish(false); a.view.snapOn = false; }); count("no zero-length line", 0);
         mode(EditView.Mode.POLYLINE);
         tap2(6, 1); tap2(9, 1); tap2(9, 3); tap2(7, 4);
         step(100, () -> a.undo());
@@ -201,10 +207,12 @@ final class SelfTest {
         count("exit keeps polyline", 1);
         step(100, () -> { a.undo(); expected--; });
         // Purge from the real button
+        step(50, () -> { a.view.snapOn = true; d.addLine(cx, cy, cx, cy); a.view.edited(null); });
+        count("zero-length line", 1);
         step(3000, () -> a.purgeTool.performClick());
         shot("purgedialog");
         step(300, () -> dialog(AlertDialog.BUTTON_POSITIVE));
-        step(100, () -> { int k = 0; for (int i = 0; i < d.layers().size(); i++) if (d.layerPurged(i)) k++; log("purged layers " + k); check("purge hides unused layers", k > 0); check("purge keeps objects", d.count() == expected); });
+        step(100, () -> { int k = 0; for (int i = 0; i < d.layers().size(); i++) if (d.layerPurged(i)) k++; log("purged layers " + k); check("purge hides unused layers", k > 0); check("purge removes only the empty line", d.count() == --expected); });
         step(3000, () -> { a.lastDialog = null; a.purgeTool.performClick(); });
         step(100, () -> check("second purge finds nothing", a.lastDialog == null));
         shot("edited");

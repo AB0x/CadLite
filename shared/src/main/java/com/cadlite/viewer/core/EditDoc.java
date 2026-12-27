@@ -532,9 +532,17 @@ public final class EditDoc {
         DxfParser.Ent e = o.head;
         switch (o.type()) {
             case "LINE": return e.d(39, 0) == 0 && e.d(10, 0) == e.d(11, 0) && e.d(20, 0) == e.d(21, 0) && e.d(30, 0) == e.d(31, 0);
-            case "TEXT": case "MTEXT": { List<TextRef> t = texts(o.id); return !t.isEmpty() && t.get(0).value.trim().isEmpty(); }
+            case "TEXT": case "MTEXT": { List<TextRef> t = texts(o.id); // the stored text must be blank too, apart from formatting codes
+                return !t.isEmpty() && t.get(0).value.trim().isEmpty() && rawText(e).trim().isEmpty(); }
             default: return false;
         }
+    }
+
+    private static String rawText(DxfParser.Ent e) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < e.n; i++) if (e.c[i] == 1 || (e.c[i] == 3 && "MTEXT".equals(e.type))) b.append(e.str(i));
+        String s = b.toString();
+        return "MTEXT".equals(e.type) ? s.replaceAll("\\\\[ACFHQTWfp][^;\\\\{}]*;|\\\\[PLlOoKkNX~]|[{}]", "") : s;
     }
 
     /** Applies a purge as one undoable step. */
